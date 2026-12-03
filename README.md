@@ -18,7 +18,7 @@ Proyecto Integrador I · Repositorio: https://github.com/WhosMayer/Agora
 | --- | --- |
 | Servidor | MariaDB 10.11 de XAMPP, `127.0.0.1`, puerto **3307** |
 | Base de datos | `agora_db` (utf8mb4) |
-| Usuario / contraseña | `agora` / `Agora2026!` |
+| Usuario de MySQL | `agora` (lo usa Django para conectarse; no es la cuenta para entrar a Ágora) |
 | Administrar | phpMyAdmin: `http://localhost/phpmyadmin/` |
 
 Antes de iniciar Ágora, abre el Panel de Control de XAMPP y pulsa **Start** en MySQL.
