@@ -6,8 +6,13 @@ from django.core.management.base import BaseCommand
 from scheduler.models import AcademicSession, Cohort, Instructor, Room
 
 
+DEMO_USERNAME = "mayergomez"
+DEMO_EMAIL = "mayergomez@agora.com"
+DEMO_PASSWORD = "agora"
+
+
 class Command(BaseCommand):
-    help = "Crea datos de demostración y el usuario administrador de Ágora."
+    help = "Crea datos de demostración y la cuenta de Ágora."
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Elimina primero los datos académicos existentes.")
@@ -20,10 +25,18 @@ class Command(BaseCommand):
             Room.objects.all().delete()
 
         User = get_user_model()
-        user, created = User.objects.get_or_create(username="admin", defaults={"first_name": "Mayer", "last_name": "Gómez", "email": "admin@agora.local", "is_staff": True, "is_superuser": True})
+        user = (
+            User.objects.filter(email__iexact=DEMO_EMAIL).first()
+            or User.objects.filter(username="admin").first()
+            or User(username=DEMO_USERNAME)
+        )
+        user.username = DEMO_USERNAME
+        user.email = DEMO_EMAIL
+        user.first_name, user.last_name = "Mayer", "Gómez"
         user.is_staff = True
         user.is_superuser = True
-        user.set_password("Agora2026!")
+        # La cuenta de demostración se crea aquí y no pasa por las reglas del formulario de registro.
+        user.set_password(DEMO_PASSWORD)
         user.save()
 
         cohorts = [
@@ -52,4 +65,4 @@ class Command(BaseCommand):
                 cohort=cohort, title=title, instructor=instructor, room=room, date=day, start_time=start,
                 defaults={"end_time": end, "created_by": user},
             )
-        self.stdout.write(self.style.SUCCESS("Datos listos. Usuario: admin · Contraseña: Agora2026!"))
+        self.stdout.write(self.style.SUCCESS(f"Datos listos. Correo: {DEMO_EMAIL} · Contraseña: {DEMO_PASSWORD}"))

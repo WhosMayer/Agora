@@ -70,8 +70,10 @@ Después, abre `http://127.0.0.1:8000/`.
 
 ## Acceso de demostración
 
-- Usuario: `admin`
-- Contraseña: `Agora2026!`
+- Correo: `mayergomez@agora.com` (o el usuario `mayergomez`)
+- Contraseña: `agora`
+
+Esta cuenta la crea `python manage.py seed_demo`; las cuentas nuevas deben cumplir las reglas de contraseña.
 
 El panel administrativo está disponible en `http://127.0.0.1:8000/admin/`.
 
