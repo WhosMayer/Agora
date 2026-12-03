@@ -38,6 +38,8 @@ GRANT ALL PRIVILEGES ON test_agora_db.* TO 'agora'@'127.0.0.1';
 FLUSH PRIVILEGES;
 ```
 
+También puedes importar la base completa, con los datos de demostración, desde `database/agora_db.sql` (phpMyAdmin → Importar, o `mysql -u root -P 3307 -e "source database/agora_db.sql"` desde la carpeta del proyecto).
+
 Django 5.2 requiere MariaDB 10.5 o superior; la MariaDB 10.4 que trae XAMPP por defecto no es compatible.
 
 ## Funcionalidades
