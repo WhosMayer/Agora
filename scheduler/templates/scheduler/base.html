@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ágora, sistema de gestión de programación académica.">
   <title>{% block title %}Ágora{% endblock %} | Programación académica</title>
-  <link rel="stylesheet" href="{% static 'scheduler/styles.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'scheduler/styles.css' %}?v=5">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -24,17 +24,17 @@
         <a href="{% url 'calendar' %}" class="{% if request.resolver_match.url_name == 'calendar' %}active{% endif %}" {% if request.resolver_match.url_name == 'calendar' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▦</span>Calendario</a>
         <a href="{% url 'workload' %}" class="{% if request.resolver_match.url_name == 'workload' %}active{% endif %}" {% if request.resolver_match.url_name == 'workload' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">◷</span>Carga horaria</a>
       </nav>
-      <div class="sidebar-user">
-        <span class="avatar" aria-hidden="true">AG</span>
-        <span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Programador académico</small></span>
-      </div>
+      <a class="sidebar-user" href="{% url 'profile' %}" aria-label="Mi perfil">
+        <span class="avatar" aria-hidden="true">{% if request.user.first_name %}{{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}{% else %}{{ request.user.username|slice:":2"|upper }}{% endif %}</span>
+        <span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Mi perfil</small></span>
+      </a>
     </aside>
     <div class="workspace">
       <header class="topbar">
         <button class="menu-button" id="menuButton" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="topbar-title"><span class="status-dot" aria-hidden="true"></span><strong>Sistema de programación académica</strong></div>
         <div class="topbar-actions">
-          <span class="topbar-avatar" aria-hidden="true">AG</span>
+          <a class="topbar-avatar" href="{% url 'profile' %}" title="Mi perfil" aria-label="Mi perfil">{% if request.user.first_name %}{{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}{% else %}{{ request.user.username|slice:":2"|upper }}{% endif %}</a>
           <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="text-button" type="submit">Cerrar sesión</button></form>
         </div>
       </header>

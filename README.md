@@ -42,7 +42,11 @@ Django 5.2 requiere MariaDB 10.5 o superior; la MariaDB 10.4 que trae XAMPP por 
 
 ## Funcionalidades
 
-- Inicio de sesión y cierre de sesión.
+- Registro de cuentas nuevas (nombre, apellido, correo, usuario y contraseña).
+- Inicio de sesión con usuario o correo, y cierre de sesión.
+- Recuperación de contraseña con un enlace que vence en 60 minutos (en local, el correo se guarda en la carpeta `correos/`).
+- Perfil: cambio de datos y de contraseña confirmando la actual.
+- Seguridad: máximo 6 intentos por minuto en acceso, registro y recuperación; contraseñas de mínimo 8 caracteres que no sean comunes ni solo números; sesión de 2 horas.
 - Panel con indicadores y próximas sesiones.
 - Creación, consulta, edición y eliminación de sesiones.
 - Validación de cruces por ficha, docente y ambiente.
@@ -54,12 +58,12 @@ Django 5.2 requiere MariaDB 10.5 o superior; la MariaDB 10.4 que trae XAMPP por 
 
 ## Iniciar el proyecto
 
-La forma más rápida en este equipo es ejecutar `run_agora.bat`.
+En Windows, la forma más rápida es ejecutar `run_agora.bat` (con MySQL de XAMPP encendido).
 
-También puede iniciarse desde una terminal ubicada en esta carpeta:
+También puede iniciarse desde una terminal ubicada en la carpeta del proyecto:
 
 ```powershell
-& "C:\Users\Mayer Gomez\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" manage.py runserver
+python manage.py runserver
 ```
 
 Después, abre `http://127.0.0.1:8000/`.

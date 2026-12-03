@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ingresar{% endblock %} | Ágora</title>
+  <link rel="stylesheet" href="{% static 'scheduler/styles.css' %}?v=5">
+</head>
+<body class="login-page">
+  <a class="skip-link" href="#accessCard">Saltar al formulario</a>
+
+  <div class="login-timetable" aria-hidden="true">
+    <span class="tt-head" style="--c:2">LUN</span><span class="tt-head" style="--c:3">MAR</span><span class="tt-head" style="--c:4">MIÉ</span><span class="tt-head" style="--c:5">JUE</span><span class="tt-head" style="--c:6">VIE</span>
+    <span class="tt-hour" style="--r:2">07:00</span><span class="tt-hour" style="--r:3">08:00</span><span class="tt-hour" style="--r:4">09:00</span><span class="tt-hour" style="--r:5">10:00</span><span class="tt-hour" style="--r:6">11:00</span><span class="tt-hour" style="--r:7">12:00</span><span class="tt-hour" style="--r:8">13:00</span><span class="tt-hour" style="--r:9">14:00</span><span class="tt-hour" style="--r:10">15:00</span>
+    <span class="tt-block indigo" style="--c:2;--r:3;--s:2">Programación Web</span>
+    <span class="tt-block coral" style="--c:3;--r:2;--s:2">Bases de datos</span>
+    <span class="tt-block mint" style="--c:4;--r:5;--s:2">Inglés técnico</span>
+    <span class="tt-block sun" style="--c:5;--r:3;--s:3">Ofimática</span>
+    <span class="tt-block lilac" style="--c:6;--r:2;--s:2">Ética</span>
+    <span class="tt-block mint" style="--c:2;--r:8;--s:2">Matemáticas</span>
+    <span class="tt-block indigo" style="--c:3;--r:7;--s:3">Producción audiovisual</span>
+    <span class="tt-block coral" style="--c:5;--r:8;--s:2">Redes</span>
+    <span class="tt-block lilac" style="--c:6;--r:6;--s:2">Emprendimiento</span>
+    <span class="tt-block sun" style="--c:4;--r:9;--s:2">Diseño</span>
+  </div>
+
+  <main class="login-center">
+    <a class="login-logo" href="{% url 'login' %}" aria-label="Ágora, ir al inicio de sesión">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span><strong>Ágora</strong><small>Programación académica</small></span>
+    </a>
+
+    <section class="login-card {% block card_class %}{% endblock %}" id="accessCard" tabindex="-1" aria-labelledby="accessTitle">
+      {% block card %}{% endblock %}
+    </section>
+
+    {% block below_card %}{% endblock %}
+    <p class="login-footer">© {% now "Y" %} Ágora · Sesiones, calendario y carga horaria en un solo lugar</p>
+  </main>
+</body>
+</html>

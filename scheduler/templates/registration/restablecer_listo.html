@@ -1,0 +1,7 @@
+{% extends 'registration/base_acceso.html' %}
+{% block title %}Contraseña actualizada{% endblock %}
+{% block card %}
+  <h1 id="accessTitle">Contraseña actualizada</h1>
+  <div class="alert success-alert" role="status">Tu contraseña se actualizó. Ya puedes iniciar sesión.</div>
+  <a class="button primary full-button" href="{% url 'login' %}">Iniciar sesión</a>
+{% endblock %}

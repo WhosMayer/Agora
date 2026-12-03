@@ -3,8 +3,9 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "agora-academico-desarrollo-2026"
-DEBUG = True
+# En producción define AGORA_SECRET_KEY y AGORA_DEBUG=0; estos valores son solo para desarrollo local.
+SECRET_KEY = os.environ.get("AGORA_SECRET_KEY", "agora-academico-desarrollo-2026")
+DEBUG = os.environ.get("AGORA_DEBUG", "1") == "1"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
 
 INSTALLED_APPS = [
@@ -65,7 +66,13 @@ else:
         }
     }
 
-AUTH_PASSWORD_VALIDATORS = []
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+AUTHENTICATION_BACKENDS = ["scheduler.cuentas.UsuarioOCorreoBackend"]
 LANGUAGE_CODE = "es-co"
 TIME_ZONE = "America/Bogota"
 USE_I18N = True
@@ -78,3 +85,19 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
+
+# Seguridad de la sesión y del navegador
+SESSION_COOKIE_AGE = 60 * 60 * 2  # la sesión vence tras 2 horas
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+
+# Recuperación de contraseña: el enlace vence en 60 minutos.
+# En local, los correos se guardan como archivos en la carpeta "correos" en lugar de enviarse.
+PASSWORD_RESET_TIMEOUT = 60 * 60
+EMAIL_BACKEND = os.environ.get("AGORA_EMAIL_BACKEND", "django.core.mail.backends.filebased.EmailBackend")
+EMAIL_FILE_PATH = BASE_DIR / "correos"
+DEFAULT_FROM_EMAIL = "Ágora <no-responder@agora.local>"

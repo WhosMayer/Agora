@@ -1,0 +1,33 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Mi perfil{% endblock %}
+{% block content %}
+<section class="view">
+  <div class="page-heading compact-heading"><div><p class="eyebrow">CUENTA</p><h1>Mi perfil</h1><p>Actualiza tus datos y la contraseña con la que ingresas a Ágora.</p></div></div>
+  <div class="profile-grid">
+    <form class="panel form-card" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="datos">
+      <div class="form-section-title"><span>1</span><div><h2>Datos de la cuenta</h2><p>Usuario: <strong>{{ request.user.get_username }}</strong></p></div></div>
+      {% if datos_form.errors %}<div class="alert error-alert" role="alert"><strong>No se guardaron los datos. Revisa los campos marcados.</strong></div>{% endif %}
+      <div class="form-grid">
+        {% include 'registration/_campo.html' with field=datos_form.first_name %}
+        {% include 'registration/_campo.html' with field=datos_form.last_name %}
+        {% include 'registration/_campo.html' with field=datos_form.email extra_class='full-field' %}
+      </div>
+      <div class="form-actions"><button class="button primary" type="submit">Guardar datos</button></div>
+    </form>
+    <form class="panel form-card" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="contrasena">
+      <div class="form-section-title"><span>2</span><div><h2>Cambiar contraseña</h2><p>Confirma tu contraseña actual para elegir una nueva.</p></div></div>
+      {% if clave_form.errors %}<div class="alert error-alert" role="alert"><strong>No se cambió la contraseña. Revisa los campos marcados.</strong></div>{% endif %}
+      <div class="form-grid">
+        {% include 'registration/_campo.html' with field=clave_form.old_password extra_class='full-field' %}
+        {% include 'registration/_campo.html' with field=clave_form.new_password1 %}
+        {% include 'registration/_campo.html' with field=clave_form.new_password2 %}
+      </div>
+      <div class="form-actions"><button class="button primary" type="submit">Cambiar contraseña</button></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

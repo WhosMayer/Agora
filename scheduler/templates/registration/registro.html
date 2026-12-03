@@ -1,0 +1,21 @@
+{% extends 'registration/base_acceso.html' %}
+{% block title %}Crear cuenta{% endblock %}
+{% block card_class %}wide-card{% endblock %}
+{% block card %}
+  <h1 id="accessTitle">Crear cuenta</h1>
+  <p class="login-sub">Regístrate para programar sesiones y consultar la carga horaria.</p>
+  {% if form.errors %}<div class="alert error-alert" role="alert"><strong>No se creó la cuenta. Revisa los campos marcados.</strong>{{ form.non_field_errors }}</div>{% endif %}
+  <form method="post" id="registerForm" novalidate>
+    {% csrf_token %}
+    <div class="form-grid">
+      {% include 'registration/_campo.html' with field=form.first_name %}
+      {% include 'registration/_campo.html' with field=form.last_name %}
+      {% include 'registration/_campo.html' with field=form.email extra_class='full-field' %}
+      {% include 'registration/_campo.html' with field=form.username extra_class='full-field' %}
+      {% include 'registration/_campo.html' with field=form.password1 %}
+      {% include 'registration/_campo.html' with field=form.password2 %}
+    </div>
+    <button class="button primary full-button" type="submit">Crear cuenta</button>
+  </form>
+{% endblock %}
+{% block below_card %}<p class="login-switch">¿Ya tienes cuenta? <a href="{% url 'login' %}">Iniciar sesión</a></p>{% endblock %}

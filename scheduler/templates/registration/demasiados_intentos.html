@@ -1,0 +1,7 @@
+{% extends 'registration/base_acceso.html' %}
+{% block title %}Demasiados intentos{% endblock %}
+{% block card %}
+  <h1 id="accessTitle">Demasiados intentos</h1>
+  <div class="alert error-alert" role="alert">Por seguridad, solo se permiten 6 intentos por minuto. Espera un minuto y vuelve a intentarlo.</div>
+  <a class="button primary full-button" href="{{ request.path }}">Intentar de nuevo</a>
+{% endblock %}
