@@ -1,10 +1,43 @@
 import os
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+from django.core.exceptions import ImproperlyConfigured
 
-# En producción define AGORA_SECRET_KEY y AGORA_DEBUG=0; estos valores son solo para desarrollo local.
-SECRET_KEY = os.environ.get("AGORA_SECRET_KEY", "agora-academico-desarrollo-2026")
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BASE_DIR / ".env"
+ENV_EXAMPLE = BASE_DIR / ".env.example"
+
+
+def cargar_env(ruta):
+    """Lee las líneas CLAVE=valor del archivo .env sin reemplazar variables ya definidas."""
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if linea and not linea.startswith("#") and "=" in linea:
+            clave, valor = linea.split("=", 1)
+            valor = valor.strip().strip('"').strip("'")
+            if valor:
+                os.environ.setdefault(clave.strip(), valor)
+
+
+# Los datos sensibles viven en .env, que no se sube a git. La primera vez se crea a partir de .env.example.
+if not ENV_FILE.exists() and ENV_EXAMPLE.exists():
+    ENV_FILE.write_text(ENV_EXAMPLE.read_text(encoding="utf-8"), encoding="utf-8")
+if ENV_FILE.exists():
+    cargar_env(ENV_FILE)
+
+SECRET_KEY = os.environ.get("AGORA_SECRET_KEY", "")
+if not SECRET_KEY:
+    from django.core.management.utils import get_random_secret_key
+
+    SECRET_KEY = get_random_secret_key()
+    os.environ["AGORA_SECRET_KEY"] = SECRET_KEY
+    # Se guarda en .env para que las sesiones sigan siendo válidas al reiniciar el servidor.
+    texto = ENV_FILE.read_text(encoding="utf-8") if ENV_FILE.exists() else ""
+    if "AGORA_SECRET_KEY=" in texto:
+        texto = texto.replace("AGORA_SECRET_KEY=", f"AGORA_SECRET_KEY={SECRET_KEY}", 1)
+    else:
+        texto += f"\nAGORA_SECRET_KEY={SECRET_KEY}\n"
+    ENV_FILE.write_text(texto, encoding="utf-8")
 DEBUG = os.environ.get("AGORA_DEBUG", "1") == "1"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
 
@@ -45,17 +78,22 @@ TEMPLATES = [
 ]
 WSGI_APPLICATION = "agora.wsgi.application"
 
-# Base de datos: MariaDB 10.11 de XAMPP (puerto 3307). Los valores pueden cambiarse
-# con variables de entorno; AGORA_DB=sqlite vuelve a usar el archivo db.sqlite3.
+# Base de datos: MariaDB 10.11 de XAMPP (puerto 3307). Los valores se leen del archivo .env
+# o de variables de entorno; AGORA_DB=sqlite vuelve a usar el archivo db.sqlite3.
 if os.environ.get("AGORA_DB", "mysql").lower() == "sqlite":
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 else:
+    if not os.environ.get("AGORA_DB_PASSWORD"):
+        raise ImproperlyConfigured(
+            "Falta la contraseña de MySQL. Escríbela en el archivo .env, en la línea AGORA_DB_PASSWORD=, "
+            "con el mismo valor que usaste al crear el usuario agora."
+        )
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
             "NAME": os.environ.get("AGORA_DB_NAME", "agora_db"),
             "USER": os.environ.get("AGORA_DB_USER", "agora"),
-            "PASSWORD": os.environ.get("AGORA_DB_PASSWORD", "Agora2026!"),
+            "PASSWORD": os.environ["AGORA_DB_PASSWORD"],
             "HOST": os.environ.get("AGORA_DB_HOST", "127.0.0.1"),
             "PORT": os.environ.get("AGORA_DB_PORT", "3307"),
             "OPTIONS": {

@@ -15,3 +15,4 @@ db.sqlite3
 docs/
 entrega/
 correos/
+.env

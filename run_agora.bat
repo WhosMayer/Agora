@@ -22,7 +22,8 @@ if errorlevel 1 (
 %PYTHON_EXE% -c "import sys; sys.path.insert(0, '.vendor'); import django, MySQLdb" 2>nul || %PYTHON_EXE% -m pip install -r requirements.txt
 %PYTHON_EXE% manage.py migrate
 if errorlevel 1 (
-  echo No se pudo preparar la base de datos agora_db. Revisa que MySQL de XAMPP este encendido.
+  echo No se pudo preparar la base de datos agora_db.
+  echo Revisa que MySQL de XAMPP este encendido y que la contrasena de MySQL este escrita en el archivo .env ^(AGORA_DB_PASSWORD^).
   pause
   exit /b 1
 )

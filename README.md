@@ -23,20 +23,22 @@ Proyecto Integrador I · Repositorio: https://github.com/WhosMayer/Agora
 
 Antes de iniciar Ágora, abre el Panel de Control de XAMPP y pulsa **Start** en MySQL.
 
-Los datos de conexión se pueden cambiar con las variables de entorno `AGORA_DB_NAME`, `AGORA_DB_USER`, `AGORA_DB_PASSWORD`, `AGORA_DB_HOST` y `AGORA_DB_PORT`. Para volver temporalmente a SQLite: `$env:AGORA_DB = "sqlite"`.
+Los datos de conexión y la clave secreta se guardan en el archivo `.env`, que no se sube a git. La primera vez que se ejecuta Ágora, `.env` se crea a partir de `.env.example` y la clave secreta se genera sola; solo hay que escribir la contraseña de MySQL en `AGORA_DB_PASSWORD=`. Variables disponibles: `AGORA_DB_NAME`, `AGORA_DB_USER`, `AGORA_DB_PASSWORD`, `AGORA_DB_HOST`, `AGORA_DB_PORT`, `AGORA_DEBUG` y `AGORA_SECRET_KEY`. Para volver temporalmente a SQLite: `$env:AGORA_DB = "sqlite"`.
 
-Crear la base en otro equipo (desde la consola de MySQL o la pestaña SQL de phpMyAdmin):
+Crear la base en otro equipo (desde la consola de MySQL o la pestaña SQL de phpMyAdmin), cambiando `tu-contraseña` por una contraseña propia:
 
 ```sql
 CREATE DATABASE agora_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'agora'@'localhost' IDENTIFIED BY 'Agora2026!';
-CREATE USER 'agora'@'127.0.0.1' IDENTIFIED BY 'Agora2026!';
+CREATE USER 'agora'@'localhost' IDENTIFIED BY 'tu-contraseña';
+CREATE USER 'agora'@'127.0.0.1' IDENTIFIED BY 'tu-contraseña';
 GRANT ALL PRIVILEGES ON agora_db.* TO 'agora'@'localhost';
 GRANT ALL PRIVILEGES ON agora_db.* TO 'agora'@'127.0.0.1';
 GRANT ALL PRIVILEGES ON test_agora_db.* TO 'agora'@'localhost';
 GRANT ALL PRIVILEGES ON test_agora_db.* TO 'agora'@'127.0.0.1';
 FLUSH PRIVILEGES;
 ```
+
+Luego escribe esa misma contraseña en el archivo `.env`: `AGORA_DB_PASSWORD=tu-contraseña`.
 
 También puedes importar la base completa, con los datos de demostración, desde `database/agora_db.sql` (phpMyAdmin → Importar, o `mysql -u root -P 3307 -e "source database/agora_db.sql"` desde la carpeta del proyecto).
 
@@ -85,6 +87,7 @@ El panel administrativo está disponible en `http://127.0.0.1:8000/admin/`.
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+copy .env.example .env   # luego escribe la contraseña de MySQL en AGORA_DB_PASSWORD
 python manage.py migrate
 python manage.py seed_demo
 python manage.py runserver
