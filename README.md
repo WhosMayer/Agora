@@ -1,0 +1,83 @@
+# Ágora Django
+
+Sistema funcional de programación académica desarrollado con Django 5.2 y MySQL (MariaDB 10.11 de XAMPP).
+
+Proyecto Integrador I · Repositorio: https://github.com/WhosMayer/Agora
+
+## Integrantes
+
+- Mayer Gómez
+- Milton Muñoz
+- Santiago Salamanca
+- Sebastián Reyes
+- Felipe Torres
+
+## Base de datos (XAMPP + MySQL)
+
+| Dato | Valor |
+| --- | --- |
+| Servidor | MariaDB 10.11 de XAMPP, `127.0.0.1`, puerto **3307** |
+| Base de datos | `agora_db` (utf8mb4) |
+| Usuario / contraseña | `agora` / `Agora2026!` |
+| Administrar | phpMyAdmin: `http://localhost/phpmyadmin/` |
+
+Antes de iniciar Ágora, abre el Panel de Control de XAMPP y pulsa **Start** en MySQL.
+
+Los datos de conexión se pueden cambiar con las variables de entorno `AGORA_DB_NAME`, `AGORA_DB_USER`, `AGORA_DB_PASSWORD`, `AGORA_DB_HOST` y `AGORA_DB_PORT`. Para volver temporalmente a SQLite: `$env:AGORA_DB = "sqlite"`.
+
+Crear la base en otro equipo (desde la consola de MySQL o la pestaña SQL de phpMyAdmin):
+
+```sql
+CREATE DATABASE agora_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'agora'@'localhost' IDENTIFIED BY 'Agora2026!';
+CREATE USER 'agora'@'127.0.0.1' IDENTIFIED BY 'Agora2026!';
+GRANT ALL PRIVILEGES ON agora_db.* TO 'agora'@'localhost';
+GRANT ALL PRIVILEGES ON agora_db.* TO 'agora'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON test_agora_db.* TO 'agora'@'localhost';
+GRANT ALL PRIVILEGES ON test_agora_db.* TO 'agora'@'127.0.0.1';
+FLUSH PRIVILEGES;
+```
+
+Django 5.2 requiere MariaDB 10.5 o superior; la MariaDB 10.4 que trae XAMPP por defecto no es compatible.
+
+## Funcionalidades
+
+- Inicio de sesión y cierre de sesión.
+- Panel con indicadores y próximas sesiones.
+- Creación, consulta, edición y eliminación de sesiones.
+- Validación de cruces por ficha, docente y ambiente.
+- Calendario semanal navegable.
+- Cálculo de carga horaria por docente.
+- Exportación de la carga horaria a CSV.
+- Panel administrativo de Django.
+- Diseño adaptable y navegación accesible.
+
+## Iniciar el proyecto
+
+La forma más rápida en este equipo es ejecutar `run_agora.bat`.
+
+También puede iniciarse desde una terminal ubicada en esta carpeta:
+
+```powershell
+& "C:\Users\Mayer Gomez\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" manage.py runserver
+```
+
+Después, abre `http://127.0.0.1:8000/`.
+
+## Acceso de demostración
+
+- Usuario: `admin`
+- Contraseña: `Agora2026!`
+
+El panel administrativo está disponible en `http://127.0.0.1:8000/admin/`.
+
+## Preparar en otro computador
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```

@@ -1,0 +1,29 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<section class="view">
+  <div class="page-heading compact-heading"><div><p class="eyebrow">PROGRAMACIÓN ACADÉMICA</p><h1>{{ page_title }}</h1><p>Completa la información y el sistema verificará los cruces antes de guardar.</p></div></div>
+  <div class="form-layout">
+    <form class="panel form-card" method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-section-title"><span>1</span><div><h2>Información de la sesión</h2><p>Selecciona el grupo y los recursos académicos.</p></div></div>
+      {% if form.non_field_errors or form.errors %}
+        <div class="alert error-alert" role="alert" tabindex="-1"><strong>No se guardó la sesión. Revisa los campos marcados.</strong>{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="field {% if field.name == 'cohort' or field.name == 'title' or field.name == 'notes' %}full-field{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="info-note"><span aria-hidden="true">i</span><p>Se validan cruces de ficha, docente y ambiente en la misma fecha y horario.</p></div>
+      <div class="form-actions"><a class="button secondary" href="{% url 'session_list' %}">Cancelar</a><button class="button primary" type="submit">{{ submit_label }}</button></div>
+    </form>
+    <aside class="panel help-card"><span class="help-icon" aria-hidden="true">?</span><h2>Antes de guardar</h2><ul><li>Verifica la ficha seleccionada.</li><li>Confirma docente y ambiente.</li><li>La hora final debe ser posterior.</li></ul><p id="durationPreview"><strong>Duración:</strong> completa el horario.</p></aside>
+  </div>
+</section>
+{% endblock %}

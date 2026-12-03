@@ -1,0 +1,17 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Carga horaria{% endblock %}
+{% block content %}
+<section class="view">
+  <div class="page-heading compact-heading"><div><p class="eyebrow">DISTRIBUCIÓN ACADÉMICA</p><h1>Carga horaria</h1><p>Revisa las horas asignadas a cada docente durante la semana.</p></div></div>
+  <article class="panel load-panel">
+    <div class="calendar-toolbar"><div><h2>Semana del {{ week_start|date:'d \d\e F' }}</h2><p>Capacidad semanal configurada por docente</p></div><div class="toolbar-actions"><a class="button secondary small-button" href="?week={{ previous_week }}">Anterior</a><a class="button secondary small-button" href="?week={{ next_week }}">Siguiente</a></div></div>
+    <div class="load-summary"><div class="summary-avatar" aria-hidden="true">{% if top %}{{ top.instructor.name|slice:':1' }}{% else %}–{% endif %}</div><div><p>Docente con mayor asignación</p><h2>{% if top %}{{ top.instructor.name }}{% else %}Sin datos{% endif %}</h2><span>Semana académica seleccionada</span></div></div>
+    <div class="load-kpis"><div><small>HORAS PROGRAMADAS</small><strong>{{ total|floatformat:1 }} h</strong></div><div><small>PROMEDIO POR DOCENTE</small><strong>{{ average|floatformat:1 }} h</strong></div><div><small>OCUPACIÓN GENERAL</small><strong>{{ occupancy }} %</strong></div></div>
+    <div class="progress-track" aria-label="Ocupación general {{ occupancy }} por ciento"><span style="width:{{ occupancy }}%"></span></div>
+    <div class="load-table-wrap"><table class="load-table"><caption class="sr-only">Carga horaria semanal por docente</caption><thead><tr><th>Docente</th><th>Sesiones</th><th>Horas asignadas</th><th>Ocupación</th></tr></thead><tbody>
+      {% for row in rows %}<tr><td><strong>{{ row.instructor.name }}</strong></td><td>{{ row.sessions }}</td><td>{{ row.hours|floatformat:1 }} horas</td><td><div class="occupancy-cell"><div class="mini-track" aria-hidden="true"><span style="width:{{ row.occupancy }}%"></span></div><span>{{ row.occupancy }}%</span></div></td></tr>{% empty %}<tr><td colspan="4">No hay docentes activos.</td></tr>{% endfor %}
+    </tbody></table></div>
+    <a class="button secondary" href="{% url 'workload_export' %}?week={{ week_start|date:'Y-m-d' }}">Descargar resumen CSV</a>
+  </article>
+</section>
+{% endblock %}

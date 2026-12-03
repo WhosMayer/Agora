@@ -1,0 +1,8 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Eliminar sesión{% endblock %}
+{% block content %}
+<section class="view narrow-view">
+  <div class="page-heading compact-heading"><div><p class="eyebrow">CONFIRMACIÓN</p><h1>Eliminar sesión</h1><p>Esta acción retirará el registro de la programación.</p></div></div>
+  <article class="panel delete-card"><h2>{{ session.title }}</h2><p>Ficha {{ session.cohort.code }} · {{ session.date|date:'d/m/Y' }} · {{ session.start_time|time:'H:i' }}–{{ session.end_time|time:'H:i' }}</p><p>Docente {{ session.instructor }} · Ambiente {{ session.room.code }}</p><form method="post">{% csrf_token %}<div class="form-actions"><a class="button secondary" href="{% url 'session_list' %}">Conservar</a><button class="button danger-button" type="submit">Eliminar definitivamente</button></div></form></article>
+</section>
+{% endblock %}

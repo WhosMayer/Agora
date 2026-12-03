@@ -1,0 +1,16 @@
+.vendor/
+__pycache__/
+*.py[cod]
+db.sqlite3-journal
+staticfiles/
+.idea/
+.vscode/
+server-output.log
+server-error.log
+db.sqlite3
+.backup/
+.claude/
+.presentacion/
+*.log
+docs/
+entrega/

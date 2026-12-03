@@ -1,0 +1,35 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<section class="view">
+  <div class="page-heading">
+    <div><p class="eyebrow">RESUMEN GENERAL</p><h1>Buenos días, {{ request.user.first_name|default:request.user.username }}</h1><p>Consulta el estado de la programación y organiza nuevas sesiones.</p></div>
+    <a class="button primary" href="{% url 'session_create' %}">Programar sesión</a>
+  </div>
+  <div class="metrics" aria-label="Indicadores principales">
+    <article class="metric-card accent-blue"><span class="metric-icon" aria-hidden="true">▦</span><div><p>Sesiones programadas</p><strong>{{ session_count }}</strong><small>Esta semana</small></div></article>
+    <article class="metric-card accent-violet"><span class="metric-icon" aria-hidden="true">●</span><div><p>Docentes activos</p><strong>{{ teacher_count }}</strong><small>Con sesiones asignadas</small></div></article>
+    <article class="metric-card accent-green"><span class="metric-icon" aria-hidden="true">⌂</span><div><p>Ambientes en uso</p><strong>{{ room_count }}</strong><small>Durante la semana</small></div></article>
+  </div>
+  <div class="dashboard-grid">
+    <article class="panel">
+      <div class="panel-header"><div><h2>Próximas sesiones</h2><p>Agenda académica más cercana</p></div><a class="text-button" href="{% url 'calendar' %}">Ver calendario</a></div>
+      <div class="session-list">
+        {% for session in upcoming %}
+          <article class="session-row">
+            <div class="date-badge"><span><strong>{{ session.date|date:'d' }}</strong><small>{{ session.date|date:'M'|upper }}</small></span></div>
+            <div class="session-main"><strong>{{ session.title }}</strong><small>Ficha {{ session.cohort.code }} · {{ session.instructor }} · {{ session.room.code }}</small></div>
+            <span class="time-pill">{{ session.start_time|time:'H:i' }} - {{ session.end_time|time:'H:i' }}</span>
+          </article>
+        {% empty %}<p class="empty-state">No hay sesiones próximas. Programa la primera.</p>{% endfor %}
+      </div>
+    </article>
+    <aside class="panel quick-panel">
+      <div class="panel-header"><div><h2>Acciones rápidas</h2><p>Accesos frecuentes</p></div></div>
+      <a class="quick-action" href="{% url 'session_create' %}"><span aria-hidden="true">＋</span><span><strong>Nueva sesión</strong><small>Asigna ficha, docente y ambiente</small></span></a>
+      <a class="quick-action" href="{% url 'session_list' %}"><span aria-hidden="true">≡</span><span><strong>Gestionar sesiones</strong><small>Edita o elimina registros</small></span></a>
+      <a class="quick-action" href="{% url 'workload' %}"><span aria-hidden="true">◷</span><span><strong>Ver carga horaria</strong><small>Compara horas por docente</small></span></a>
+    </aside>
+  </div>
+</section>
+{% endblock %}
