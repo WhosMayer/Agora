@@ -7,7 +7,7 @@
     <form class="panel form-card" method="post" novalidate>
       {% csrf_token %}
       <input type="hidden" name="accion" value="datos">
-      <div class="form-section-title"><span>1</span><div><h2>Datos de la cuenta</h2><p>Usuario: <strong>{{ request.user.get_username }}</strong></p></div></div>
+      <div class="form-section-title"><span>1</span><div><h2>Datos de la cuenta</h2><p>Usuario: <strong>{{ request.user.get_username }}</strong> · Rol: <strong>{{ rol_usuario|default:"sin rol" }}</strong>{% if docente %} · Docente: <strong>{{ docente.name }}</strong>{% endif %}</p></div></div>
       {% if datos_form.errors %}<div class="alert error-alert" role="alert"><strong>No se guardaron los datos. Revisa los campos marcados.</strong></div>{% endif %}
       <div class="form-grid">
         {% include 'registration/_campo.html' with field=datos_form.first_name %}

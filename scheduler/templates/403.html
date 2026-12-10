@@ -1,0 +1,7 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Sin permiso{% endblock %}
+{% block content %}
+<section class="view">
+  <div class="page-heading compact-heading"><div><p class="eyebrow">ACCESO RESTRINGIDO</p><h1>Tu rol no permite esta acción</h1><p>{% if rol_usuario %}Tu rol es <strong>{{ rol_usuario }}</strong>.{% else %}Tu cuenta aún no tiene un rol.{% endif %} Si necesitas este acceso, pídeselo a un administrador académico.</p></div><a class="button primary" href="{% url 'dashboard' %}">Volver al inicio</a></div>
+</section>
+{% endblock %}

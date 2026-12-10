@@ -36,7 +36,7 @@ CREATE TABLE `auth_group` (
   `name` varchar(150) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -45,6 +45,14 @@ CREATE TABLE `auth_group` (
 
 LOCK TABLES `auth_group` WRITE;
 /*!40000 ALTER TABLE `auth_group` DISABLE KEYS */;
+INSERT INTO `auth_group` VALUES
+(1,'Administrador académico'),
+(5,'Administrador logístico'),
+(2,'Coordinador académico'),
+(3,'Diseñador curricular'),
+(7,'Docente'),
+(4,'Jefe de departamento'),
+(6,'Programador académico');
 /*!40000 ALTER TABLE `auth_group` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -64,7 +72,7 @@ CREATE TABLE `auth_group_permissions` (
   KEY `auth_group_permissio_permission_id_84c5c92e_fk_auth_perm` (`permission_id`),
   CONSTRAINT `auth_group_permissio_permission_id_84c5c92e_fk_auth_perm` FOREIGN KEY (`permission_id`) REFERENCES `auth_permission` (`id`),
   CONSTRAINT `auth_group_permissions_group_id_b120cbf9_fk_auth_group_id` FOREIGN KEY (`group_id`) REFERENCES `auth_group` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=57 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -73,6 +81,63 @@ CREATE TABLE `auth_group_permissions` (
 
 LOCK TABLES `auth_group_permissions` WRITE;
 /*!40000 ALTER TABLE `auth_group_permissions` DISABLE KEYS */;
+INSERT INTO `auth_group_permissions` VALUES
+(1,1,12),
+(2,1,16),
+(3,1,25),
+(4,1,26),
+(5,1,27),
+(6,1,28),
+(7,1,29),
+(8,1,30),
+(9,1,31),
+(10,1,32),
+(11,1,33),
+(12,1,34),
+(13,1,35),
+(14,1,36),
+(15,1,37),
+(16,1,38),
+(17,1,39),
+(18,1,40),
+(19,1,41),
+(20,1,42),
+(21,1,43),
+(30,2,28),
+(31,2,29),
+(32,2,30),
+(22,2,32),
+(23,2,36),
+(24,2,37),
+(25,2,38),
+(26,2,39),
+(27,2,40),
+(28,2,41),
+(29,2,42),
+(35,3,25),
+(36,3,26),
+(37,3,28),
+(33,3,40),
+(34,3,41),
+(41,4,32),
+(38,4,40),
+(39,4,41),
+(40,4,42),
+(42,5,33),
+(43,5,34),
+(44,5,36),
+(45,5,40),
+(46,5,41),
+(55,6,28),
+(47,6,32),
+(48,6,36),
+(49,6,37),
+(50,6,38),
+(51,6,39),
+(52,6,40),
+(53,6,41),
+(54,6,42),
+(56,7,40);
 /*!40000 ALTER TABLE `auth_group_permissions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -91,7 +156,7 @@ CREATE TABLE `auth_permission` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `auth_permission_content_type_id_codename_01ab375a_uniq` (`content_type_id`,`codename`),
   CONSTRAINT `auth_permission_content_type_id_2f476e4b_fk_django_co` FOREIGN KEY (`content_type_id`) REFERENCES `django_content_type` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -140,7 +205,10 @@ INSERT INTO `auth_permission` VALUES
 (37,'Can add sesión académica',10,'add_academicsession'),
 (38,'Can change sesión académica',10,'change_academicsession'),
 (39,'Can delete sesión académica',10,'delete_academicsession'),
-(40,'Can view sesión académica',10,'view_academicsession');
+(40,'Can view sesión académica',10,'view_academicsession'),
+(41,'Puede ver la programación de todos los docentes',10,'ver_toda_programacion'),
+(42,'Puede ver y exportar la carga horaria',10,'ver_carga_horaria'),
+(43,'Puede asignar roles a los usuarios',10,'gestionar_roles');
 /*!40000 ALTER TABLE `auth_permission` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -165,7 +233,7 @@ CREATE TABLE `auth_user` (
   `date_joined` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -175,7 +243,7 @@ CREATE TABLE `auth_user` (
 LOCK TABLES `auth_user` WRITE;
 /*!40000 ALTER TABLE `auth_user` DISABLE KEYS */;
 INSERT INTO `auth_user` VALUES
-(1,'pbkdf2_sha256$1000000$kX7tBOpYiVqxjCCoFgUO77$mliyNSnW09VaxW3D96SpTJOClJ6JTgv35kP7E91Pgkc=','2026-12-03 21:28:43.268323',1,'mayergomez','Mayer','Gómez','mayergomez@agora.com',1,1,'2026-12-03 18:54:56.534000');
+(1,'pbkdf2_sha256$1000000$S5eU6ccJJBgxzYNCMRX7MM$JILu46GCwfrSfayRSgGsWrCU0DfxvvAr+enf0KkfBWo=','2026-12-10 23:53:42.916237',1,'mayergomez','Mayer','Gómez','mayergomez@agora.com',1,1,'2026-12-03 18:54:56.534000');
 /*!40000 ALTER TABLE `auth_user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -195,7 +263,7 @@ CREATE TABLE `auth_user_groups` (
   KEY `auth_user_groups_group_id_97559544_fk_auth_group_id` (`group_id`),
   CONSTRAINT `auth_user_groups_group_id_97559544_fk_auth_group_id` FOREIGN KEY (`group_id`) REFERENCES `auth_group` (`id`),
   CONSTRAINT `auth_user_groups_user_id_6a12ed8b_fk_auth_user_id` FOREIGN KEY (`user_id`) REFERENCES `auth_user` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -317,7 +385,7 @@ CREATE TABLE `django_migrations` (
   `name` varchar(255) NOT NULL,
   `applied` datetime(6) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -345,9 +413,26 @@ INSERT INTO `django_migrations` VALUES
 (16,'auth','0011_update_proxy_permissions','2026-12-03 19:46:56.555076'),
 (17,'auth','0012_alter_user_first_name_max_length','2026-12-03 19:46:56.564497'),
 (18,'scheduler','0001_initial','2026-12-03 19:46:56.638841'),
-(19,'sessions','0001_initial','2026-12-03 19:46:56.649010');
+(19,'sessions','0001_initial','2026-12-03 19:46:56.649010'),
+(20,'scheduler','0002_roles_y_cuenta_docente','2026-12-10 23:47:48.494415');
 /*!40000 ALTER TABLE `django_migrations` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `django_session`
+--
+
+DROP TABLE IF EXISTS `django_session`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `django_session` (
+  `session_key` varchar(40) NOT NULL,
+  `session_data` longtext NOT NULL,
+  `expire_date` datetime(6) NOT NULL,
+  PRIMARY KEY (`session_key`),
+  KEY `django_session_expire_date_a5c62663` (`expire_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Table structure for table `scheduler_academicsession`
@@ -380,7 +465,7 @@ CREATE TABLE `scheduler_academicsession` (
   CONSTRAINT `scheduler_academicse_instructor_id_1b109b38_fk_scheduler` FOREIGN KEY (`instructor_id`) REFERENCES `scheduler_instructor` (`id`),
   CONSTRAINT `scheduler_academicsession_created_by_id_19c8d125_fk_auth_user_id` FOREIGN KEY (`created_by_id`) REFERENCES `auth_user` (`id`),
   CONSTRAINT `scheduler_academicsession_room_id_cc74eddb_fk_scheduler_room_id` FOREIGN KEY (`room_id`) REFERENCES `scheduler_room` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -392,7 +477,10 @@ LOCK TABLES `scheduler_academicsession` WRITE;
 INSERT INTO `scheduler_academicsession` VALUES
 (1,'Programación Web','2026-12-01','08:00:00.000000','10:00:00.000000','scheduled','','2026-12-03 18:54:56.942000','2026-12-03 18:54:56.942000',1,1,1,1),
 (2,'Producción audiovisual','2026-12-02','14:00:00.000000','16:00:00.000000','scheduled','','2026-12-03 18:54:56.948000','2026-12-03 18:54:56.948000',1,3,3,2),
-(3,'Herramientas ofimáticas','2026-12-03','10:00:00.000000','12:00:00.000000','scheduled','','2026-12-03 18:54:56.954000','2026-12-03 18:54:56.954000',1,2,2,3);
+(3,'Herramientas ofimáticas','2026-12-03','10:00:00.000000','12:00:00.000000','scheduled','','2026-12-03 18:54:56.954000','2026-12-03 18:54:56.954000',1,2,2,3),
+(5,'Programación Web','2026-12-08','08:00:00.000000','10:00:00.000000','scheduled','','2026-12-10 23:50:28.230656','2026-12-10 23:50:28.230673',1,1,1,1),
+(6,'Producción audiovisual','2026-12-09','14:00:00.000000','16:00:00.000000','scheduled','','2026-12-10 23:50:28.235273','2026-12-10 23:50:28.235284',1,3,3,2),
+(7,'Herramientas ofimáticas','2026-12-10','10:00:00.000000','12:00:00.000000','scheduled','','2026-12-10 23:50:28.239253','2026-12-10 23:50:28.239262',1,2,2,3);
 /*!40000 ALTER TABLE `scheduler_academicsession` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -439,7 +527,10 @@ CREATE TABLE `scheduler_instructor` (
   `email` varchar(254) NOT NULL,
   `max_weekly_hours` smallint(5) unsigned NOT NULL CHECK (`max_weekly_hours` >= 0),
   `active` tinyint(1) NOT NULL,
-  PRIMARY KEY (`id`)
+  `user_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `user_id` (`user_id`),
+  CONSTRAINT `scheduler_instructor_user_id_b49af173_fk_auth_user_id` FOREIGN KEY (`user_id`) REFERENCES `auth_user` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -450,9 +541,9 @@ CREATE TABLE `scheduler_instructor` (
 LOCK TABLES `scheduler_instructor` WRITE;
 /*!40000 ALTER TABLE `scheduler_instructor` DISABLE KEYS */;
 INSERT INTO `scheduler_instructor` VALUES
-(1,'Ana Torres','ana@agora.local',20,1),
-(2,'Luis Pérez','luis@agora.local',20,1),
-(3,'Carolina Ruiz','carolina@agora.local',20,1);
+(1,'Ana Torres','ana@agora.local',20,1,NULL),
+(2,'Luis Pérez','luis@agora.local',20,1,NULL),
+(3,'Carolina Ruiz','carolina@agora.local',20,1,NULL);
 /*!40000 ALTER TABLE `scheduler_instructor` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -486,10 +577,6 @@ INSERT INTO `scheduler_room` VALUES
 (3,'C-303','Aula multipropósito',36,1);
 /*!40000 ALTER TABLE `scheduler_room` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping routines for database 'agora_db'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -500,48 +587,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-03 16:31:53
-/*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19  Distrib 10.11.20-MariaDB, for Win64 (AMD64)
---
--- Host: 127.0.0.1    Database: agora_db
--- ------------------------------------------------------
--- Server version	10.11.20-MariaDB
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Table structure for table `django_session`
---
-
-DROP TABLE IF EXISTS `django_session`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `django_session` (
-  `session_key` varchar(40) NOT NULL,
-  `session_data` longtext NOT NULL,
-  `expire_date` datetime(6) NOT NULL,
-  PRIMARY KEY (`session_key`),
-  KEY `django_session_expire_date_a5c62663` (`expire_date`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
-
--- Dump completed on 2026-12-03 16:31:53
+-- Dump completed

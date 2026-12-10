@@ -3,8 +3,8 @@
 {% block content %}
 <section class="view">
   <div class="page-heading">
-    <div><p class="eyebrow">RESUMEN GENERAL</p><h1>Buenos días, {{ request.user.first_name|default:request.user.username }}</h1><p>Consulta el estado de la programación y organiza nuevas sesiones.</p></div>
-    <a class="button primary" href="{% url 'session_create' %}">Programar sesión</a>
+    <div><p class="eyebrow">RESUMEN GENERAL</p><h1>Buenos días, {{ request.user.first_name|default:request.user.username }}</h1><p>{% if perms.scheduler.ver_toda_programacion %}Consulta el estado de la programación y organiza nuevas sesiones.{% else %}Consulta tus sesiones de la semana.{% endif %}</p></div>
+    {% if perms.scheduler.add_academicsession %}<a class="button primary" href="{% url 'session_create' %}">Programar sesión</a>{% endif %}
   </div>
   <div class="metrics" aria-label="Indicadores principales">
     <article class="metric-card accent-blue"><span class="metric-icon" aria-hidden="true">▦</span><div><p>Sesiones programadas</p><strong>{{ session_count }}</strong><small>Esta semana</small></div></article>
@@ -26,9 +26,10 @@
     </article>
     <aside class="panel quick-panel">
       <div class="panel-header"><div><h2>Acciones rápidas</h2><p>Accesos frecuentes</p></div></div>
-      <a class="quick-action" href="{% url 'session_create' %}"><span aria-hidden="true">＋</span><span><strong>Nueva sesión</strong><small>Asigna ficha, docente y ambiente</small></span></a>
-      <a class="quick-action" href="{% url 'session_list' %}"><span aria-hidden="true">≡</span><span><strong>Gestionar sesiones</strong><small>Edita o elimina registros</small></span></a>
-      <a class="quick-action" href="{% url 'workload' %}"><span aria-hidden="true">◷</span><span><strong>Ver carga horaria</strong><small>Compara horas por docente</small></span></a>
+      {% if perms.scheduler.add_academicsession %}<a class="quick-action" href="{% url 'session_create' %}"><span aria-hidden="true">＋</span><span><strong>Nueva sesión</strong><small>Asigna ficha, docente y ambiente</small></span></a>{% endif %}
+      <a class="quick-action" href="{% url 'session_list' %}"><span aria-hidden="true">≡</span><span><strong>{% if perms.scheduler.change_academicsession %}Gestionar sesiones{% else %}Ver sesiones{% endif %}</strong><small>{% if perms.scheduler.change_academicsession %}Edita o elimina registros{% else %}Consulta la lista completa{% endif %}</small></span></a>
+      {% if perms.scheduler.ver_carga_horaria %}<a class="quick-action" href="{% url 'workload' %}"><span aria-hidden="true">◷</span><span><strong>Ver carga horaria</strong><small>Compara horas por docente</small></span></a>{% endif %}
+      <a class="quick-action" href="{% url 'calendar' %}"><span aria-hidden="true">▦</span><span><strong>Ver calendario</strong><small>Semana de lunes a viernes</small></span></a>
     </aside>
   </div>
 </section>

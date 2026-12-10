@@ -14,5 +14,6 @@ urlpatterns = [
     path("restablecer/<uidb64>/<token>/", cuentas.restablecer, name="password_reset_confirm"),
     path("restablecer/listo/", cuentas.restablecer_listo, name="password_reset_complete"),
     path("perfil/", cuentas.perfil, name="profile"),
+    path("usuarios/", cuentas.usuarios, name="users"),
     path("", include("scheduler.urls")),
 ]

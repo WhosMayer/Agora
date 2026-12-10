@@ -25,6 +25,11 @@ class Instructor(models.Model):
     email = models.EmailField("correo", blank=True)
     max_weekly_hours = models.PositiveSmallIntegerField("máximo de horas semanales", default=20)
     active = models.BooleanField("activo", default=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="docente", verbose_name="cuenta de usuario",
+        help_text="Cuenta con la que este docente consulta sus sesiones. La asigna el administrador académico.",
+    )
 
     class Meta:
         ordering = ["name"]
@@ -73,6 +78,11 @@ class AcademicSession(models.Model):
         verbose_name = "sesión académica"
         verbose_name_plural = "sesiones académicas"
         indexes = [models.Index(fields=["date", "start_time"])]
+        permissions = [
+            ("ver_toda_programacion", "Puede ver la programación de todos los docentes"),
+            ("ver_carga_horaria", "Puede ver y exportar la carga horaria"),
+            ("gestionar_roles", "Puede asignar roles a los usuarios"),
+        ]
 
     def __str__(self):
         return f"{self.cohort.code} · {self.title} · {self.date} {self.start_time:%H:%M}"

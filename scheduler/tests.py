@@ -6,11 +6,16 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import AcademicSession, Cohort, Instructor, Room
+from .roles import (
+    ADMINISTRADOR_ACADEMICO, ADMINISTRADOR_LOGISTICO, COORDINADOR_ACADEMICO, DISENADOR_CURRICULAR, DOCENTE,
+    JEFE_DEPARTAMENTO, PROGRAMADOR_ACADEMICO, ROLES, asignar_rol, rol_de,
+)
 
 
 class AgoraTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user("tester", password="clave-segura")
+        asignar_rol(self.user, PROGRAMADOR_ACADEMICO)
         self.cohort = Cohort.objects.create(code="1001", program="Desarrollo de software")
         self.other_cohort = Cohort.objects.create(code="1002", program="Multimedia")
         self.instructor = Instructor.objects.create(name="Ana Torres")
@@ -172,3 +177,116 @@ class CuentasTests(TestCase):
         self.assertEqual(self.client.get(reverse("logout")).status_code, 405)
         self.client.post(reverse("logout"))
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 302)
+
+
+class RolesTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.cohort = Cohort.objects.create(code="1001", program="Desarrollo de software")
+        self.room = Room.objects.create(code="A-101", name="Aula")
+        self.ana = Instructor.objects.create(name="Ana Torres", email="ana@agora.local")
+        self.luis = Instructor.objects.create(name="Luis Pérez", email="luis@agora.local")
+        day = date.today() + timedelta(days=1)
+        AcademicSession.objects.create(cohort=self.cohort, title="Clase de Ana", instructor=self.ana, room=self.room, date=day, start_time=time(8), end_time=time(10))
+        AcademicSession.objects.create(cohort=self.cohort, title="Clase de Luis", instructor=self.luis, room=self.room, date=day, start_time=time(10), end_time=time(12))
+
+    def cuenta(self, username, rol=None, **datos):
+        user = get_user_model().objects.create_user(username, password="Clave-Segura-2026", **datos)
+        if rol:
+            asignar_rol(user, rol)
+        return user
+
+    def test_existen_los_siete_roles_del_taller(self):
+        from django.contrib.auth.models import Group
+        self.assertEqual(set(Group.objects.values_list("name", flat=True)), set(ROLES))
+        self.assertEqual(len(ROLES), 7)
+
+    def test_cuenta_nueva_empieza_como_docente(self):
+        self.client.post(reverse("register"), {
+            "first_name": "Ana", "last_name": "Torres", "email": "ana@agora.local", "username": "atorres",
+            "password1": "Horario-Seguro-77", "password2": "Horario-Seguro-77",
+        })
+        user = get_user_model().objects.get(username="atorres")
+        self.assertEqual(rol_de(user), DOCENTE)
+        self.assertFalse(user.is_staff)
+        # Aunque use el correo de Ana, no ve sus sesiones hasta que el administrador lo vincule.
+        response = self.client.get(reverse("session_list"))
+        self.assertNotContains(response, "Clase de Ana")
+        self.assertEqual(self.client.get(reverse("session_create")).status_code, 403)
+
+    def test_docente_vinculado_solo_ve_sus_sesiones(self):
+        user = self.cuenta("ana", DOCENTE)
+        self.ana.user = user
+        self.ana.save()
+        self.client.force_login(user)
+        for nombre in ("session_list", "calendar", "dashboard"):
+            response = self.client.get(reverse(nombre))
+            self.assertContains(response, "Clase de Ana", msg_prefix=nombre)
+            self.assertNotContains(response, "Clase de Luis", msg_prefix=nombre)
+        self.assertNotContains(self.client.get(reverse("dashboard")), reverse("session_create"))
+
+    def test_permisos_de_cada_rol(self):
+        sesion = AcademicSession.objects.first()
+        rutas = {
+            "programar": reverse("session_create"),
+            "editar": reverse("session_update", args=[sesion.pk]),
+            "carga": reverse("workload"),
+            "csv": reverse("workload_export"),
+            "usuarios": reverse("users"),
+        }
+        esperado = {
+            ADMINISTRADOR_ACADEMICO: {"programar", "editar", "carga", "csv", "usuarios"},
+            COORDINADOR_ACADEMICO: {"programar", "editar", "carga", "csv"},
+            PROGRAMADOR_ACADEMICO: {"programar", "editar", "carga", "csv"},
+            JEFE_DEPARTAMENTO: {"carga", "csv"},
+            DISENADOR_CURRICULAR: set(),
+            ADMINISTRADOR_LOGISTICO: set(),
+            DOCENTE: set(),
+        }
+        for rol, permitidas in esperado.items():
+            self.client.force_login(self.cuenta(f"u{ROLES.index(rol)}", rol))
+            for nombre, ruta in rutas.items():
+                codigo = self.client.get(ruta).status_code
+                self.assertEqual(codigo, 200 if nombre in permitidas else 403, f"{rol} → {nombre}")
+            todas = self.client.get(reverse("session_list"))
+            if rol != DOCENTE:
+                self.assertContains(todas, "Clase de Luis", msg_prefix=rol)
+
+    def test_panel_de_administracion_segun_rol(self):
+        con_panel = {ADMINISTRADOR_ACADEMICO, COORDINADOR_ACADEMICO, DISENADOR_CURRICULAR, ADMINISTRADOR_LOGISTICO}
+        for rol in ROLES:
+            user = self.cuenta(f"p{ROLES.index(rol)}", rol)
+            self.assertEqual(user.is_staff, rol in con_panel, rol)
+        disenador = get_user_model().objects.get(username=f"p{ROLES.index(DISENADOR_CURRICULAR)}")
+        self.assertTrue(disenador.has_perm("scheduler.change_cohort"))
+        self.assertFalse(disenador.has_perm("scheduler.change_room"))
+
+    def test_administrador_academico_asigna_roles_y_vincula_docentes(self):
+        admin = self.cuenta("admin2", ADMINISTRADOR_ACADEMICO)
+        otra = self.cuenta("nueva", DOCENTE)
+        self.client.force_login(admin)
+        response = self.client.post(reverse("users"), {"usuario": otra.pk, "rol": DOCENTE, "docente": self.luis.pk})
+        self.assertRedirects(response, reverse("users"))
+        self.luis.refresh_from_db()
+        self.assertEqual(self.luis.user, otra)
+        self.client.post(reverse("users"), {"usuario": otra.pk, "rol": PROGRAMADOR_ACADEMICO})
+        otra.refresh_from_db()
+        self.assertEqual(rol_de(otra), PROGRAMADOR_ACADEMICO)
+        self.luis.refresh_from_db()
+        self.assertIsNone(self.luis.user)
+        # No puede cambiar su propio rol ni darse permisos de superusuario desde el panel.
+        self.client.post(reverse("users"), {"usuario": admin.pk, "rol": DOCENTE})
+        self.assertEqual(rol_de(admin), ADMINISTRADOR_ACADEMICO)
+        self.assertFalse(admin.has_perm("auth.change_user"))
+
+    def test_un_docente_no_se_vincula_a_dos_cuentas(self):
+        admin = self.cuenta("admin3", ADMINISTRADOR_ACADEMICO)
+        primera, segunda = self.cuenta("c1", DOCENTE), self.cuenta("c2", DOCENTE)
+        self.ana.user = primera
+        self.ana.save()
+        self.client.force_login(admin)
+        response = self.client.post(reverse("users"), {"usuario": segunda.pk, "rol": DOCENTE, "docente": self.ana.pk}, follow=True)
+        self.assertContains(response, "ya está vinculado a otra cuenta")
+        self.ana.refresh_from_db()
+        self.assertEqual(self.ana.user, primera)

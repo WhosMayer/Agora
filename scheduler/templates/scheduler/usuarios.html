@@ -1,0 +1,50 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Usuarios y roles{% endblock %}
+{% block content %}
+<section class="view">
+  <div class="page-heading compact-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Usuarios y roles</h1><p>Asigna a cada cuenta uno de los siete roles y vincula a los docentes con su perfil.</p></div></div>
+  <article class="panel load-panel">
+    <div class="load-table-wrap">
+      <table class="load-table responsive-table">
+        <caption class="sr-only">Cuentas de Ágora y su rol</caption>
+        <thead><tr><th>Usuario</th><th>Rol actual</th><th>Docente vinculado</th><th>Cambiar rol</th></tr></thead>
+        <tbody>
+          {% for fila in filas %}
+          <tr>
+            <td><strong>{{ fila.usuario.get_full_name|default:fila.usuario.username }}</strong><br><small>{{ fila.usuario.email|default:fila.usuario.username }}</small></td>
+            <td>{% if fila.rol %}<span class="role-badge">{{ fila.rol }}</span>{% else %}<span class="role-badge empty">Sin rol</span>{% endif %}</td>
+            <td>{% if fila.docente %}{{ fila.docente.name }}{% elif fila.rol == 'Docente' %}<small class="muted-text">Sin vincular: aún no ve sesiones</small>{% else %}—{% endif %}</td>
+            <td>
+              {% if fila.usuario == request.user or fila.usuario.is_superuser %}
+                <small class="muted-text">{% if fila.usuario == request.user %}Tu cuenta{% else %}Superusuario{% endif %}</small>
+              {% else %}
+              <form class="role-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="usuario" value="{{ fila.usuario.pk }}">
+                <label class="sr-only" for="rol-{{ fila.usuario.pk }}">Rol de {{ fila.usuario.username }}</label>
+                <select id="rol-{{ fila.usuario.pk }}" name="rol">
+                  {% for nombre, descripcion in roles %}<option value="{{ nombre }}" {% if nombre == fila.rol %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+                </select>
+                <label class="sr-only" for="docente-{{ fila.usuario.pk }}">Docente de {{ fila.usuario.username }}</label>
+                <select id="docente-{{ fila.usuario.pk }}" name="docente" title="Solo aplica al rol Docente">
+                  <option value="">Docente: ninguno</option>
+                  {% for docente in docentes %}<option value="{{ docente.pk }}" {% if fila.docente and fila.docente.pk == docente.pk %}selected{% endif %}>{{ docente.name }}</option>{% endfor %}
+                </select>
+                <button class="button secondary" type="submit">Guardar</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  <article class="panel role-panel">
+    <div class="panel-header"><div><h2>Los siete roles</h2><p>Lo que puede hacer cada tipo de usuario.</p></div></div>
+    <div class="role-grid">
+      {% for nombre, descripcion in roles %}<div class="role-card"><strong>{{ nombre }}</strong><p>{{ descripcion }}</p></div>{% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

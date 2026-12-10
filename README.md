@@ -51,6 +51,8 @@ Django 5.2 requiere MariaDB 10.5 o superior; la MariaDB 10.4 que trae XAMPP por 
 - Recuperación de contraseña con un enlace que vence en 60 minutos (en local, el correo se guarda en la carpeta `correos/`).
 - Perfil: cambio de datos y de contraseña confirmando la actual.
 - Seguridad: máximo 6 intentos por minuto en acceso, registro y recuperación; contraseñas de mínimo 8 caracteres que no sean comunes ni solo números; sesión de 2 horas.
+- Siete roles de usuario (Taller 1): administrador académico, coordinador académico, diseñador curricular, jefe de departamento, administrador logístico, programador académico y docente. Cada rol ve solo las pantallas y acciones que le corresponden.
+- Pantalla **Usuarios y roles** (`/usuarios/`) para que el administrador académico asigne roles y vincule cada cuenta de docente con su perfil. Las cuentas nuevas empiezan como Docente.
 - Panel con indicadores y próximas sesiones.
 - Creación, consulta, edición y eliminación de sesiones.
 - Validación de cruces por ficha, docente y ambiente.
@@ -77,7 +79,7 @@ Después, abre `http://127.0.0.1:8000/`.
 - Correo: `mayergomez@agora.com` (o el usuario `mayergomez`)
 - Contraseña: `agora`
 
-Esta cuenta la crea `python manage.py seed_demo`; las cuentas nuevas deben cumplir las reglas de contraseña.
+Tiene el rol Administrador académico y la crea `python manage.py seed_demo`; las cuentas nuevas deben cumplir las reglas de contraseña.
 
 El panel administrativo está disponible en `http://127.0.0.1:8000/admin/`.
 

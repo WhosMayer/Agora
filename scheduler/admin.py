@@ -11,6 +11,16 @@ class AcademicSessionAdmin(admin.ModelAdmin):
     date_hierarchy = "date"
 
 
+@admin.register(Instructor)
+class InstructorAdmin(admin.ModelAdmin):
+    list_display = ("name", "email", "max_weekly_hours", "active", "user")
+    list_filter = ("active",)
+    search_fields = ("name", "email")
+
+    def get_readonly_fields(self, request, obj=None):
+        # Solo quien asigna roles puede vincular un docente con una cuenta.
+        return () if request.user.has_perm("scheduler.gestionar_roles") else ("user",)
+
+
 admin.site.register(Cohort)
-admin.site.register(Instructor)
 admin.site.register(Room)

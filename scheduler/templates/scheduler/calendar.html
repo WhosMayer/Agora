@@ -2,7 +2,7 @@
 {% block title %}Calendario{% endblock %}
 {% block content %}
 <section class="view">
-  <div class="page-heading compact-heading"><div><p class="eyebrow">AGENDA ACADÉMICA</p><h1>Calendario</h1><p>Consulta las sesiones programadas durante la semana.</p></div><a class="button primary" href="{% url 'session_create' %}">Nueva sesión</a></div>
+  <div class="page-heading compact-heading"><div><p class="eyebrow">AGENDA ACADÉMICA</p><h1>Calendario</h1><p>Consulta las sesiones programadas durante la semana.</p></div>{% if perms.scheduler.add_academicsession %}<a class="button primary" href="{% url 'session_create' %}">Nueva sesión</a>{% endif %}</div>
   <article class="panel calendar-panel">
     <div class="calendar-toolbar">
       <div><h2>{{ week_start|date:'d' }}–{{ week_end|date:'d' }} de {{ week_end|date:'F Y' }}</h2><p>{{ session_count }} {% if session_count == 1 %}sesión registrada{% else %}sesiones registradas{% endif %}</p></div>
@@ -14,7 +14,7 @@
         <div class="day-header"><strong>{{ day.date|date:'l'|capfirst }}</strong><small>{{ day.date|date:'d M'|upper }}</small></div>
         <div class="day-sessions">
           {% for session in day.sessions %}
-          <article class="calendar-event {% if session.status == 'cancelled' %}cancelled-event{% endif %}"><strong>{{ session.title }}</strong><small>Ficha {{ session.cohort.code }}</small><small>{{ session.instructor.name }}</small><small>{{ session.room.code }}</small><time>{{ session.start_time|time:'H:i' }}–{{ session.end_time|time:'H:i' }}</time><a href="{% url 'session_update' session.pk %}">Editar</a></article>
+          <article class="calendar-event {% if session.status == 'cancelled' %}cancelled-event{% endif %}"><strong>{{ session.title }}</strong><small>Ficha {{ session.cohort.code }}</small><small>{{ session.instructor.name }}</small><small>{{ session.room.code }}</small><time>{{ session.start_time|time:'H:i' }}–{{ session.end_time|time:'H:i' }}</time>{% if perms.scheduler.change_academicsession %}<a href="{% url 'session_update' session.pk %}">Editar</a>{% endif %}</article>
           {% empty %}<p class="day-empty">Sin sesiones</p>{% endfor %}
         </div>
       </section>

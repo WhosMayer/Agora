@@ -636,3 +636,15 @@ a.topbar-avatar:hover { transform: scale(1.06); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Roles: usuarios y permisos */
+.muted-text { color: var(--muted); }
+.role-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #ebe8ff; color: var(--indigo); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.role-badge.empty { background: var(--paper); color: var(--muted); }
+.role-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.role-form select { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; font: inherit; font-size: 13px; }
+.role-panel { margin-top: 18px; }
+.role-grid { padding: 0 26px 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.role-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.role-card strong { display: block; margin-bottom: 4px; }
+.role-card p { margin: 0; color: var(--muted); font-size: 13px; }

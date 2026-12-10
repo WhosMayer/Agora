@@ -2,7 +2,7 @@
 {% block title %}Sesiones{% endblock %}
 {% block content %}
 <section class="view">
-  <div class="page-heading compact-heading"><div><p class="eyebrow">PROGRAMACIÓN ACADÉMICA</p><h1>Sesiones</h1><p>Consulta, filtra, edita o elimina las sesiones registradas.</p></div><a class="button primary" href="{% url 'session_create' %}">Nueva sesión</a></div>
+  <div class="page-heading compact-heading"><div><p class="eyebrow">PROGRAMACIÓN ACADÉMICA</p><h1>Sesiones</h1><p>{% if perms.scheduler.change_academicsession %}Consulta, filtra, edita o elimina las sesiones registradas.{% elif perms.scheduler.ver_toda_programacion %}Consulta y filtra las sesiones registradas.{% else %}Consulta y filtra tus sesiones.{% endif %}</p></div>{% if perms.scheduler.add_academicsession %}<a class="button primary" href="{% url 'session_create' %}">Nueva sesión</a>{% endif %}</div>
   <article class="panel load-panel">
     <form class="filter-bar" method="get" role="search">
       <div class="field"><label for="q">Buscar</label><input id="q" name="q" value="{{ query }}" placeholder="Ficha, actividad, docente o ambiente"></div>
@@ -20,7 +20,7 @@
             <td><strong>{{ session.cohort.code }}</strong><br>{{ session.title }}</td>
             <td>{{ session.instructor.name }}</td><td>{{ session.room.code }}</td>
             <td><span class="status-badge {{ session.status }}">{{ session.get_status_display }}</span></td>
-            <td class="table-actions"><a href="{% url 'session_update' session.pk %}">Editar</a><a class="danger-link" href="{% url 'session_delete' session.pk %}">Eliminar</a></td>
+            <td class="table-actions">{% if perms.scheduler.change_academicsession %}<a href="{% url 'session_update' session.pk %}">Editar</a>{% endif %}{% if perms.scheduler.delete_academicsession %}<a class="danger-link" href="{% url 'session_delete' session.pk %}">Eliminar</a>{% endif %}{% if not perms.scheduler.change_academicsession and not perms.scheduler.delete_academicsession %}<span class="muted-text">Solo consulta</span>{% endif %}</td>
           </tr>
           {% empty %}<tr><td colspan="6" class="empty-state">No hay sesiones que coincidan con el filtro.</td></tr>{% endfor %}
         </tbody>

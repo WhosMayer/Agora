@@ -6,12 +6,16 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login, update_session_auth_hash
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.backends import ModelBackend
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, SetPasswordForm, UserCreationForm
 from django.core.cache import cache
-from django.shortcuts import redirect, render
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.debug import sensitive_post_parameters
+
+from .models import Instructor
+from .roles import DESCRIPCIONES, DOCENTE, ROLES, asignar_rol, rol_de
 
 User = get_user_model()
 
@@ -169,8 +173,14 @@ def registro(request):
     form = RegistroForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
+        # Toda cuenta nueva empieza con el rol de menor acceso; el administrador académico la ajusta.
+        asignar_rol(user, DOCENTE)
         login(request, user, backend="scheduler.cuentas.UsuarioOCorreoBackend")
-        messages.success(request, f"Tu cuenta está lista. Te damos la bienvenida a Ágora, {user.first_name}.")
+        messages.success(
+            request,
+            f"Tu cuenta está lista, {user.first_name}. Empieza con el rol Docente; "
+            "un administrador académico puede cambiarlo o vincularte con tu perfil de docente.",
+        )
         return redirect("dashboard")
     return render(request, "registration/registro.html", {"form": form})
 
@@ -205,4 +215,42 @@ def perfil(request):
         update_session_auth_hash(request, user)
         messages.success(request, "Tu contraseña se actualizó.")
         return redirect("profile")
-    return render(request, "scheduler/perfil.html", {"datos_form": datos_form, "clave_form": clave_form})
+    docente = Instructor.objects.filter(user=request.user).first()
+    return render(request, "scheduler/perfil.html", {"datos_form": datos_form, "clave_form": clave_form, "docente": docente})
+
+
+@login_required
+@permission_required("scheduler.gestionar_roles", raise_exception=True)
+def usuarios(request):
+    """Lista las cuentas y permite al administrador académico asignar roles y vincular docentes."""
+    User = get_user_model()
+    if request.method == "POST":
+        usuario = get_object_or_404(User, pk=request.POST.get("usuario"))
+        rol = request.POST.get("rol")
+        docente_id = request.POST.get("docente") or None
+        docente = get_object_or_404(Instructor, pk=docente_id) if docente_id else None
+        if usuario == request.user or usuario.is_superuser:
+            messages.error(request, "No puedes cambiar el rol de tu propia cuenta ni el de un superusuario.")
+        elif rol not in ROLES:
+            messages.error(request, "Elige un rol válido.")
+        elif docente and docente.user_id not in (None, usuario.pk):
+            messages.error(request, f"{docente.name} ya está vinculado a otra cuenta.")
+        else:
+            with transaction.atomic():
+                asignar_rol(usuario, rol)
+                Instructor.objects.filter(user=usuario).update(user=None)
+                if rol == DOCENTE and docente:
+                    docente.user = usuario
+                    docente.save(update_fields=["user"])
+            nombre = usuario.get_full_name() or usuario.username
+            messages.success(request, f"{nombre} ahora tiene el rol {rol}.")
+        return redirect("users")
+    filas = [
+        {"usuario": usuario, "rol": rol_de(usuario), "docente": Instructor.objects.filter(user=usuario).first()}
+        for usuario in User.objects.prefetch_related("groups").order_by("first_name", "username")
+    ]
+    return render(request, "scheduler/usuarios.html", {
+        "filas": filas,
+        "roles": [(nombre, DESCRIPCIONES[nombre]) for nombre in ROLES],
+        "docentes": Instructor.objects.filter(active=True),
+    })

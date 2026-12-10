@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28,17 +28,26 @@ def requested_week(request):
     return monday_for(date.today())
 
 
-def sessions_for_week(monday):
-    return AcademicSession.objects.select_related("cohort", "instructor", "room").filter(
-        date__range=(monday, monday + timedelta(days=6))
-    )
+def visible_sessions(user):
+    """Sesiones que el usuario puede ver: todas, o solo las suyas si es docente."""
+    sessions = AcademicSession.objects.select_related("cohort", "instructor", "room")
+    if user.has_perm("scheduler.ver_toda_programacion"):
+        return sessions
+    # El vínculo con el docente lo asigna el administrador académico; no se deduce del correo,
+    # porque cualquiera podría registrarse con el correo de otra persona.
+    return sessions.filter(instructor__user=user)
+
+
+def sessions_for_week(monday, user=None):
+    sessions = visible_sessions(user) if user else AcademicSession.objects.select_related("cohort", "instructor", "room")
+    return sessions.filter(date__range=(monday, monday + timedelta(days=6)))
 
 
 @login_required
 def dashboard(request):
     monday = monday_for(date.today())
-    weekly = list(sessions_for_week(monday).exclude(status=AcademicSession.Status.CANCELLED))
-    upcoming = AcademicSession.objects.select_related("cohort", "instructor", "room").filter(
+    weekly = list(sessions_for_week(monday, request.user).exclude(status=AcademicSession.Status.CANCELLED))
+    upcoming = visible_sessions(request.user).filter(
         date__gte=date.today(), status=AcademicSession.Status.SCHEDULED
     )[:5]
     context = {
@@ -53,7 +62,7 @@ def dashboard(request):
 
 @login_required
 def session_list(request):
-    sessions = AcademicSession.objects.select_related("cohort", "instructor", "room")
+    sessions = visible_sessions(request.user)
     query = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
     if query:
@@ -70,6 +79,7 @@ def session_list(request):
 
 
 @login_required
+@permission_required("scheduler.add_academicsession", raise_exception=True)
 def session_create(request):
     form = AcademicSessionForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -82,6 +92,7 @@ def session_create(request):
 
 
 @login_required
+@permission_required("scheduler.change_academicsession", raise_exception=True)
 def session_update(request, pk):
     session = get_object_or_404(AcademicSession, pk=pk)
     form = AcademicSessionForm(request.POST or None, instance=session)
@@ -93,6 +104,7 @@ def session_update(request, pk):
 
 
 @login_required
+@permission_required("scheduler.delete_academicsession", raise_exception=True)
 def session_delete(request, pk):
     session = get_object_or_404(AcademicSession, pk=pk)
     if request.method == "POST":
@@ -106,7 +118,7 @@ def session_delete(request, pk):
 def calendar_view(request):
     monday = requested_week(request)
     friday = monday + timedelta(days=4)
-    sessions = sessions_for_week(monday)
+    sessions = sessions_for_week(monday, request.user)
     grouped = defaultdict(list)
     for item in sessions:
         grouped[item.date].append(item)
@@ -138,6 +150,7 @@ def workload_rows(monday):
 
 
 @login_required
+@permission_required("scheduler.ver_carga_horaria", raise_exception=True)
 def workload(request):
     monday = requested_week(request)
     rows = workload_rows(monday)
@@ -159,6 +172,7 @@ def workload(request):
 
 
 @login_required
+@permission_required("scheduler.ver_carga_horaria", raise_exception=True)
 def workload_export(request):
     monday = requested_week(request)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
