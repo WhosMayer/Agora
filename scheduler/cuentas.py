@@ -79,6 +79,19 @@ class AccesoForm(AuthenticationForm):
         self.fields["username"].widget.attrs.update({"autocomplete": "username", "placeholder": "Ej. admin o tu correo"})
         self.fields["password"].label = "Contraseña"
 
+    def clean(self):
+        try:
+            return super().clean()
+        except forms.ValidationError:
+            # Si los datos son correctos pero la cuenta está desactivada, se dice claramente.
+            identificador = (self.cleaned_data.get("username") or "").strip()
+            clave = self.cleaned_data.get("password")
+            campo = "email__iexact" if "@" in identificador else "username__iexact"
+            cuenta = User.objects.filter(**{campo: identificador}).order_by("pk").first() if identificador else None
+            if cuenta is not None and not cuenta.is_active and clave and cuenta.check_password(clave):
+                raise forms.ValidationError(self.error_messages["inactive"], code="inactive")
+            raise
+
 
 class RegistroForm(UserCreationForm):
     first_name = forms.CharField(label="Nombre", max_length=80)
@@ -253,4 +266,51 @@ def usuarios(request):
         "filas": filas,
         "roles": [(nombre, DESCRIPCIONES[nombre]) for nombre in ROLES],
         "docentes": Instructor.objects.filter(active=True),
+    })
+
+
+def _cuenta_administrable(request, pk):
+    """Devuelve la cuenta si el administrador puede desactivarla o eliminarla; si no, None y un mensaje."""
+    usuario = get_object_or_404(get_user_model(), pk=pk)
+    if usuario == request.user or usuario.is_superuser:
+        messages.error(request, "No puedes desactivar ni eliminar tu propia cuenta ni la de un superusuario.")
+        return None
+    return usuario
+
+
+@login_required
+@permission_required("scheduler.gestionar_roles", raise_exception=True)
+def usuario_estado(request, pk):
+    """Desactiva o vuelve a activar una cuenta. Una cuenta desactivada no puede iniciar sesión."""
+    if request.method != "POST":
+        return redirect("users")
+    usuario = _cuenta_administrable(request, pk)
+    if usuario is not None:
+        usuario.is_active = not usuario.is_active
+        usuario.save(update_fields=["is_active"])
+        nombre = usuario.get_full_name() or usuario.username
+        if usuario.is_active:
+            messages.success(request, f"La cuenta de {nombre} está activa de nuevo.")
+        else:
+            messages.success(request, f"La cuenta de {nombre} quedó desactivada: ya no puede iniciar sesión.")
+    return redirect("users")
+
+
+@login_required
+@permission_required("scheduler.gestionar_roles", raise_exception=True)
+def usuario_eliminar(request, pk):
+    """Pide confirmación y elimina la cuenta. Sus sesiones programadas se conservan."""
+    usuario = _cuenta_administrable(request, pk)
+    if usuario is None:
+        return redirect("users")
+    nombre = usuario.get_full_name() or usuario.username
+    if request.method == "POST":
+        usuario.delete()
+        messages.success(request, f"La cuenta de {nombre} se eliminó.")
+        return redirect("users")
+    return render(request, "scheduler/usuario_eliminar.html", {
+        "usuario": usuario,
+        "nombre": nombre,
+        "rol": rol_de(usuario),
+        "docente": Instructor.objects.filter(user=usuario).first(),
     })

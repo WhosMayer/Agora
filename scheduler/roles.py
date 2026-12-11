@@ -27,7 +27,7 @@ ROLES = [
 ]
 
 DESCRIPCIONES = {
-    ADMINISTRADOR_ACADEMICO: "Todo el sistema: programación, datos maestros y roles de los usuarios.",
+    ADMINISTRADOR_ACADEMICO: "Todo el sistema: programación, datos maestros y cuentas de los usuarios (roles, desactivar y eliminar).",
     COORDINADOR_ACADEMICO: "Programa sesiones, revisa la carga horaria y gestiona a los docentes.",
     DISENADOR_CURRICULAR: "Gestiona fichas y programas; consulta la programación.",
     JEFE_DEPARTAMENTO: "Consulta la programación y la carga horaria de los docentes.",

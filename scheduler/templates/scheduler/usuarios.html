@@ -2,15 +2,15 @@
 {% block title %}Usuarios y roles{% endblock %}
 {% block content %}
 <section class="view">
-  <div class="page-heading compact-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Usuarios y roles</h1><p>Asigna a cada cuenta uno de los siete roles y vincula a los docentes con su perfil.</p></div></div>
+  <div class="page-heading compact-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Usuarios y roles</h1><p>Asigna a cada cuenta uno de los siete roles, vincula a los docentes con su perfil y desactiva o elimina cuentas.</p></div></div>
   <article class="panel load-panel">
     <div class="load-table-wrap">
       <table class="load-table responsive-table">
         <caption class="sr-only">Cuentas de Ágora y su rol</caption>
-        <thead><tr><th>Usuario</th><th>Rol actual</th><th>Docente vinculado</th><th>Cambiar rol</th></tr></thead>
+        <thead><tr><th>Usuario</th><th>Rol actual</th><th>Docente vinculado</th><th>Cambiar rol</th><th>Cuenta</th></tr></thead>
         <tbody>
           {% for fila in filas %}
-          <tr>
+          <tr{% if not fila.usuario.is_active %} class="inactive-row"{% endif %}>
             <td><strong>{{ fila.usuario.get_full_name|default:fila.usuario.username }}</strong><br><small>{{ fila.usuario.email|default:fila.usuario.username }}</small></td>
             <td>{% if fila.rol %}<span class="role-badge">{{ fila.rol }}</span>{% else %}<span class="role-badge empty">Sin rol</span>{% endif %}</td>
             <td>{% if fila.docente %}{{ fila.docente.name }}{% elif fila.rol == 'Docente' %}<small class="muted-text">Sin vincular: aún no ve sesiones</small>{% else %}—{% endif %}</td>
@@ -32,6 +32,15 @@
                 </select>
                 <button class="button secondary" type="submit">Guardar</button>
               </form>
+              {% endif %}
+            </td>
+            <td>
+              {% if fila.usuario.is_active %}<span class="status-badge">Activa</span>{% else %}<span class="status-badge cancelled">Desactivada</span>{% endif %}
+              {% if fila.usuario != request.user and not fila.usuario.is_superuser %}
+              <div class="table-actions account-actions">
+                <form method="post" action="{% url 'users_toggle' fila.usuario.pk %}">{% csrf_token %}<button type="submit">{% if fila.usuario.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>
+                <a class="danger-link" href="{% url 'users_delete' fila.usuario.pk %}">Eliminar</a>
+              </div>
               {% endif %}
             </td>
           </tr>

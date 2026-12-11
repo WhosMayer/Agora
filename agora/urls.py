@@ -15,5 +15,7 @@ urlpatterns = [
     path("restablecer/listo/", cuentas.restablecer_listo, name="password_reset_complete"),
     path("perfil/", cuentas.perfil, name="profile"),
     path("usuarios/", cuentas.usuarios, name="users"),
+    path("usuarios/<int:pk>/estado/", cuentas.usuario_estado, name="users_toggle"),
+    path("usuarios/<int:pk>/eliminar/", cuentas.usuario_eliminar, name="users_delete"),
     path("", include("scheduler.urls")),
 ]

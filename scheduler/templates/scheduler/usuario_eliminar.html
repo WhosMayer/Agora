@@ -1,0 +1,14 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Eliminar cuenta{% endblock %}
+{% block content %}
+<section class="view narrow-view">
+  <div class="page-heading compact-heading"><div><p class="eyebrow">CONFIRMACIÓN</p><h1>Eliminar cuenta</h1><p>La persona ya no podrá iniciar sesión y la cuenta no se puede recuperar. Si solo quieres bloquear el acceso por un tiempo, mejor desactívala.</p></div></div>
+  <article class="panel delete-card">
+    <h2>{{ nombre }}</h2>
+    <p>{{ usuario.email|default:usuario.username }} · Rol {{ rol|default:"sin rol" }}</p>
+    {% if docente %}<p>Está vinculada con el docente {{ docente.name }}. El docente se conserva, sin cuenta.</p>{% endif %}
+    <p>Las sesiones que programó esta cuenta se conservan.</p>
+    <form method="post">{% csrf_token %}<div class="form-actions"><a class="button secondary" href="{% url 'users' %}">Conservar</a>{% if usuario.is_active %}<button class="button secondary" type="submit" formaction="{% url 'users_toggle' usuario.pk %}">Solo desactivar</button>{% endif %}<button class="button danger-button" type="submit">Eliminar definitivamente</button></div></form>
+  </article>
+</section>
+{% endblock %}

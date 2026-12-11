@@ -648,3 +648,8 @@ a.topbar-avatar:hover { transform: scale(1.06); }
 .role-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
 .role-card strong { display: block; margin-bottom: 4px; }
 .role-card p { margin: 0; color: var(--muted); font-size: 13px; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.account-actions form { margin: 0; }
+.account-actions button { margin: 2px 6px 2px 0; padding: 6px 13px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink); background: transparent; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.account-actions button:hover { color: #fff; border-color: var(--ink); background: var(--ink); }
+.inactive-row td:not(:last-child) { opacity: .55; }

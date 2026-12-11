@@ -187,7 +187,11 @@ class RolesTests(TestCase):
         self.room = Room.objects.create(code="A-101", name="Aula")
         self.ana = Instructor.objects.create(name="Ana Torres", email="ana@agora.local")
         self.luis = Instructor.objects.create(name="Luis Pérez", email="luis@agora.local")
+        # Un día hábil futuro: el calendario muestra de lunes a viernes.
         day = date.today() + timedelta(days=1)
+        while day.weekday() >= 5:
+            day += timedelta(days=1)
+        self.dia = day
         AcademicSession.objects.create(cohort=self.cohort, title="Clase de Ana", instructor=self.ana, room=self.room, date=day, start_time=time(8), end_time=time(10))
         AcademicSession.objects.create(cohort=self.cohort, title="Clase de Luis", instructor=self.luis, room=self.room, date=day, start_time=time(10), end_time=time(12))
 
@@ -221,7 +225,8 @@ class RolesTests(TestCase):
         self.ana.save()
         self.client.force_login(user)
         for nombre in ("session_list", "calendar", "dashboard"):
-            response = self.client.get(reverse(nombre))
+            ruta = reverse(nombre) + (f"?week={self.dia.isoformat()}" if nombre == "calendar" else "")
+            response = self.client.get(ruta)
             self.assertContains(response, "Clase de Ana", msg_prefix=nombre)
             self.assertNotContains(response, "Clase de Luis", msg_prefix=nombre)
         self.assertNotContains(self.client.get(reverse("dashboard")), reverse("session_create"))
@@ -308,3 +313,77 @@ class DemoTests(TestCase):
         response = self.client.get(reverse("session_list"))
         self.assertContains(response, "Programación Web")
         self.assertNotContains(response, "Herramientas ofimáticas")
+
+
+class CuentasAdministradasTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        User = get_user_model()
+        self.admin = User.objects.create_user("admin4", password="Clave-Segura-2026")
+        asignar_rol(self.admin, ADMINISTRADOR_ACADEMICO)
+        self.otra = User.objects.create_user("felipe", email="felipe@agora.local", password="Clave-Segura-2026", first_name="Felipe")
+        asignar_rol(self.otra, PROGRAMADOR_ACADEMICO)
+        self.client.force_login(self.admin)
+
+    def test_desactivar_y_activar_cuenta(self):
+        self.client.post(reverse("users_toggle", args=[self.otra.pk]))
+        self.otra.refresh_from_db()
+        self.assertFalse(self.otra.is_active)
+        # Una cuenta desactivada no inicia sesión y recibe un mensaje claro.
+        self.client.logout()
+        response = self.client.post(reverse("login"), {"username": "felipe@agora.local", "password": "Clave-Segura-2026"})
+        self.assertContains(response, "Esta cuenta está desactivada")
+        # Con una contraseña incorrecta no se revela que la cuenta existe.
+        response = self.client.post(reverse("login"), {"username": "felipe", "password": "otra-clave"})
+        self.assertContains(response, "Usuario, correo o contraseña incorrectos")
+        self.client.force_login(self.admin)
+        self.client.post(reverse("users_toggle", args=[self.otra.pk]))
+        self.otra.refresh_from_db()
+        self.assertTrue(self.otra.is_active)
+
+    def test_desactivar_cierra_la_sesion_abierta(self):
+        from django.test import Client
+        sesion_de_felipe = Client()
+        sesion_de_felipe.force_login(self.otra)
+        self.assertEqual(sesion_de_felipe.get(reverse("dashboard")).status_code, 200)
+        self.client.post(reverse("users_toggle", args=[self.otra.pk]))
+        self.assertRedirects(sesion_de_felipe.get(reverse("dashboard")), f"{reverse('login')}?next=/", fetch_redirect_response=False)
+
+    def test_eliminar_cuenta_pide_confirmacion_y_conserva_sesiones(self):
+        cohort = Cohort.objects.create(code="1001", program="Software")
+        room = Room.objects.create(code="A-1", name="Aula")
+        docente = Instructor.objects.create(name="Felipe Torres", user=self.otra)
+        sesion = AcademicSession.objects.create(
+            cohort=cohort, title="Clase", instructor=docente, room=room, date=date.today(),
+            start_time=time(8), end_time=time(10), created_by=self.otra,
+        )
+        response = self.client.get(reverse("users_delete", args=[self.otra.pk]))
+        self.assertContains(response, "Eliminar definitivamente")
+        self.assertTrue(get_user_model().objects.filter(pk=self.otra.pk).exists())
+        self.assertRedirects(self.client.post(reverse("users_delete", args=[self.otra.pk])), reverse("users"))
+        self.assertFalse(get_user_model().objects.filter(pk=self.otra.pk).exists())
+        sesion.refresh_from_db()
+        docente.refresh_from_db()
+        self.assertIsNone(sesion.created_by)
+        self.assertIsNone(docente.user)
+
+    def test_no_se_puede_desactivar_ni_eliminar_la_propia_cuenta_ni_un_superusuario(self):
+        jefe = get_user_model().objects.create_superuser("root2", password="Clave-Segura-2026")
+        for cuenta in (self.admin, jefe):
+            self.client.post(reverse("users_toggle", args=[cuenta.pk]))
+            self.client.post(reverse("users_delete", args=[cuenta.pk]))
+            cuenta.refresh_from_db()
+            self.assertTrue(cuenta.is_active)
+
+    def test_otros_roles_no_administran_cuentas(self):
+        for rol in ROLES:
+            if rol == ADMINISTRADOR_ACADEMICO:
+                continue
+            usuario = get_user_model().objects.create_user(f"r{ROLES.index(rol)}", password="Clave-Segura-2026")
+            asignar_rol(usuario, rol)
+            self.client.force_login(usuario)
+            self.assertEqual(self.client.post(reverse("users_toggle", args=[self.otra.pk])).status_code, 403, rol)
+            self.assertEqual(self.client.post(reverse("users_delete", args=[self.otra.pk])).status_code, 403, rol)
+        self.otra.refresh_from_db()
+        self.assertTrue(self.otra.is_active)
