@@ -233,7 +233,7 @@ CREATE TABLE `auth_user` (
   `date_joined` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -243,7 +243,13 @@ CREATE TABLE `auth_user` (
 LOCK TABLES `auth_user` WRITE;
 /*!40000 ALTER TABLE `auth_user` DISABLE KEYS */;
 INSERT INTO `auth_user` VALUES
-(1,'pbkdf2_sha256$1000000$S5eU6ccJJBgxzYNCMRX7MM$JILu46GCwfrSfayRSgGsWrCU0DfxvvAr+enf0KkfBWo=','2026-12-10 23:53:42.916237',1,'mayergomez','Mayer','Gómez','mayergomez@agora.com',1,1,'2026-12-03 18:54:56.534000');
+(1,'pbkdf2_sha256$1000000$xTiOjrcEzwrTW5GEvdziCE$VvCEPS+yhcEGg7mv+ZgYFh7DGIbQDEggWvAfR0TypWQ=','2026-12-11 00:01:58.306936',1,'mayergomez','Mayer','Gómez','mayergomez@agora.com',1,1,'2026-12-03 18:54:56.534000'),
+(6,'pbkdf2_sha256$1000000$r05KY3bR3b8SceggrvISVa$YvUUIZOcUOiXCVjPpt7pvt1GEQVyAMEgRSeT4r7ZyYE=','2026-12-11 00:00:10.102906',0,'coordinador','Laura','Méndez','coordinador@agora.com',1,1,'2026-12-11 00:00:06.322395'),
+(7,'pbkdf2_sha256$1000000$UoHi7vmaYjJToysckFFW3s$Irdn9vCwH5U1tHcs8jTGnUK+ewuQ4wUvtLyRTURC5KY=','2026-12-11 00:00:10.821564',0,'disenador','Diego','Rincón','disenador@agora.com',1,1,'2026-12-11 00:00:06.714585'),
+(8,'pbkdf2_sha256$1000000$oiBLI9mxuvBXtI3UT9nwXZ$RkCZ1yXItFR2+Te5rkzOCfYF3p6+mgvcOwdV93nhwdI=','2026-12-11 00:00:11.447279',0,'jefe','Patricia','Vargas','jefe@agora.com',0,1,'2026-12-11 00:00:07.092575'),
+(9,'pbkdf2_sha256$1000000$CQ31kARekpmRc47QftoSTU$zH97slvrQ5MeYogKQWmilhmaKJMjANi4oi8g3diHqGg=','2026-12-11 00:00:12.163971',0,'logistico','Andrés','Castro','logistico@agora.com',1,1,'2026-12-11 00:00:07.457940'),
+(10,'pbkdf2_sha256$1000000$UQJpLVsIvvxuLGgwRKVKMU$qUHl+D01ZFqz0KakQXr1y48q85+LQmp29BmLc2JibNs=','2026-12-11 00:00:12.886881',0,'programador','Valentina','Rojas','programador@agora.com',0,1,'2026-12-11 00:00:07.821139'),
+(11,'pbkdf2_sha256$1000000$Ywiqnxr1aMKcvn2vbaP9MX$oaFwdwb0Zxjzi3WpdUiLdrKHgvM3L0kzzepAH2EcQNA=','2026-12-11 00:01:31.806749',0,'docente','Ana','Torres','docente@agora.com',0,1,'2026-12-11 00:00:08.185198');
 /*!40000 ALTER TABLE `auth_user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -263,7 +269,7 @@ CREATE TABLE `auth_user_groups` (
   KEY `auth_user_groups_group_id_97559544_fk_auth_group_id` (`group_id`),
   CONSTRAINT `auth_user_groups_group_id_97559544_fk_auth_group_id` FOREIGN KEY (`group_id`) REFERENCES `auth_group` (`id`),
   CONSTRAINT `auth_user_groups_user_id_6a12ed8b_fk_auth_user_id` FOREIGN KEY (`user_id`) REFERENCES `auth_user` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -272,6 +278,13 @@ CREATE TABLE `auth_user_groups` (
 
 LOCK TABLES `auth_user_groups` WRITE;
 /*!40000 ALTER TABLE `auth_user_groups` DISABLE KEYS */;
+INSERT INTO `auth_user_groups` VALUES
+(5,6,2),
+(6,7,3),
+(7,8,4),
+(8,9,5),
+(9,10,6),
+(10,11,7);
 /*!40000 ALTER TABLE `auth_user_groups` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -541,7 +554,7 @@ CREATE TABLE `scheduler_instructor` (
 LOCK TABLES `scheduler_instructor` WRITE;
 /*!40000 ALTER TABLE `scheduler_instructor` DISABLE KEYS */;
 INSERT INTO `scheduler_instructor` VALUES
-(1,'Ana Torres','ana@agora.local',20,1,NULL),
+(1,'Ana Torres','ana@agora.local',20,1,11),
 (2,'Luis Pérez','luis@agora.local',20,1,NULL),
 (3,'Carolina Ruiz','carolina@agora.local',20,1,NULL);
 /*!40000 ALTER TABLE `scheduler_instructor` ENABLE KEYS */;

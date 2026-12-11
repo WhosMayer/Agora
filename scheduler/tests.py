@@ -290,3 +290,21 @@ class RolesTests(TestCase):
         self.assertContains(response, "ya está vinculado a otra cuenta")
         self.ana.refresh_from_db()
         self.assertEqual(self.ana.user, primera)
+
+
+class DemoTests(TestCase):
+    def test_seed_demo_crea_una_cuenta_por_rol(self):
+        from django.core.management import call_command
+        from io import StringIO
+        call_command("seed_demo", stdout=StringIO())
+        call_command("seed_demo", stdout=StringIO())  # se puede ejecutar dos veces sin duplicar
+        User = get_user_model()
+        self.assertEqual(User.objects.count(), 7)
+        roles = {rol_de(user) for user in User.objects.all()}
+        self.assertEqual(roles, set(ROLES))
+        docente = User.objects.get(email="docente@agora.com")
+        self.assertEqual(docente.docente.name, "Ana Torres")
+        self.assertTrue(self.client.login(username="docente@agora.com", password="agora"))
+        response = self.client.get(reverse("session_list"))
+        self.assertContains(response, "Programación Web")
+        self.assertNotContains(response, "Herramientas ofimáticas")

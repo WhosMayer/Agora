@@ -76,10 +76,19 @@ Después, abre `http://127.0.0.1:8000/`.
 
 ## Acceso de demostración
 
-- Correo: `mayergomez@agora.com` (o el usuario `mayergomez`)
-- Contraseña: `agora`
+`python manage.py seed_demo` crea una cuenta por cada rol. Todas usan la contraseña `agora` y también se puede ingresar con el usuario (la parte antes de la arroba).
 
-Tiene el rol Administrador académico y la crea `python manage.py seed_demo`; las cuentas nuevas deben cumplir las reglas de contraseña.
+| Correo | Contraseña | Rol |
+|---|---|---|
+| `mayergomez@agora.com` | `agora` | Administrador académico |
+| `coordinador@agora.com` | `agora` | Coordinador académico |
+| `disenador@agora.com` | `agora` | Diseñador curricular |
+| `jefe@agora.com` | `agora` | Jefe de departamento |
+| `logistico@agora.com` | `agora` | Administrador logístico |
+| `programador@agora.com` | `agora` | Programador académico |
+| `docente@agora.com` | `agora` | Docente (vinculada con Ana Torres) |
+
+Son cuentas solo para la demostración; las cuentas nuevas creadas con «Crear cuenta» deben cumplir las reglas de contraseña.
 
 El panel administrativo está disponible en `http://127.0.0.1:8000/admin/`.
 

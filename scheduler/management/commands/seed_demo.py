@@ -4,11 +4,26 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
 from scheduler.models import AcademicSession, Cohort, Instructor, Room
+from scheduler.roles import (
+    ADMINISTRADOR_LOGISTICO, COORDINADOR_ACADEMICO, DISENADOR_CURRICULAR, DOCENTE, JEFE_DEPARTAMENTO,
+    PROGRAMADOR_ACADEMICO, asignar_rol,
+)
 
 
 DEMO_USERNAME = "mayergomez"
 DEMO_EMAIL = "mayergomez@agora.com"
 DEMO_PASSWORD = "agora"
+
+# Una cuenta por cada rol del Taller 1 (la de Mayer es el administrador académico).
+# Usuario, correo, nombre, apellido y rol. Todas usan la contraseña de demostración.
+CUENTAS_POR_ROL = [
+    ("coordinador", "coordinador@agora.com", "Laura", "Méndez", COORDINADOR_ACADEMICO),
+    ("disenador", "disenador@agora.com", "Diego", "Rincón", DISENADOR_CURRICULAR),
+    ("jefe", "jefe@agora.com", "Patricia", "Vargas", JEFE_DEPARTAMENTO),
+    ("logistico", "logistico@agora.com", "Andrés", "Castro", ADMINISTRADOR_LOGISTICO),
+    ("programador", "programador@agora.com", "Valentina", "Rojas", PROGRAMADOR_ACADEMICO),
+    ("docente", "docente@agora.com", "Ana", "Torres", DOCENTE),
+]
 
 
 class Command(BaseCommand):
@@ -65,4 +80,21 @@ class Command(BaseCommand):
                 cohort=cohort, title=title, instructor=instructor, room=room, date=day, start_time=start,
                 defaults={"end_time": end, "created_by": user},
             )
-        self.stdout.write(self.style.SUCCESS(f"Datos listos. Correo: {DEMO_EMAIL} · Contraseña: {DEMO_PASSWORD}"))
+        for username, email, first_name, last_name, rol in CUENTAS_POR_ROL:
+            cuenta = User.objects.filter(email__iexact=email).first() or User(username=username)
+            cuenta.username, cuenta.email = username, email
+            cuenta.first_name, cuenta.last_name = first_name, last_name
+            cuenta.is_superuser = False
+            cuenta.set_password(DEMO_PASSWORD)
+            cuenta.save()
+            asignar_rol(cuenta, rol)
+        # La cuenta del rol Docente queda vinculada con la docente Ana Torres, para que vea sus sesiones.
+        docente = User.objects.get(username="docente")
+        Instructor.objects.filter(user=docente).exclude(pk=instructors[0].pk).update(user=None)
+        instructors[0].user = docente
+        instructors[0].save(update_fields=["user"])
+
+        self.stdout.write(self.style.SUCCESS("Datos listos. Cuentas de demostración (contraseña: agora):"))
+        self.stdout.write(f"  {DEMO_EMAIL} : {DEMO_PASSWORD}  (Administrador académico)")
+        for _, email, _, _, rol in CUENTAS_POR_ROL:
+            self.stdout.write(f"  {email} : {DEMO_PASSWORD}  ({rol})")
